@@ -66,13 +66,14 @@ final class WorldSnapshotWriter {
         root.put("Data", levelData);
         NbtIo.writeCompressed(root, staging.resolve("level.dat"));
         if (!entities.isEmpty()) writeRegions(staging, name, "entities", "entities", entities);
-        validate(staging, name, chunks);
+        validate(staging, name, chunks, entities);
         Path destination = gameDirectory.resolve("saves").resolve(name + "-" + UUID.randomUUID().toString().substring(0, 8));
         Files.move(staging, destination);
         return destination;
     }
 
-    private static void validate(Path staging, String name, List<ChunkPos> chunks) throws IOException {
+    private static void validate(Path staging, String name, List<ChunkPos> chunks,
+                                 Map<ChunkPos, CompoundTag> entities) throws IOException {
         var root = NbtIo.readCompressed(staging.resolve("level.dat"), NbtAccounter.unlimitedHeap());
         var data = root.getCompound("Data").orElseThrow(() -> new IOException("Missing world data."));
         if (!data.contains("WorldGenSettings")) throw new IOException("Missing world generation settings.");
@@ -92,6 +93,27 @@ final class WorldSnapshotWriter {
                         if (tag.getIntOr("xPos", Integer.MIN_VALUE) != pos.x ||
                                 tag.getIntOr("zPos", Integer.MIN_VALUE) != pos.z)
                             throw new IOException("Chunk coordinates do not match " + pos);
+                        if (net.minecraft.world.level.chunk.storage.SerializableChunkData.getChunkStatusFromTag(tag)
+                                != net.minecraft.world.level.chunk.status.ChunkStatus.FULL)
+                            throw new IOException("Chunk is not fully generated: " + pos);
+                    }
+                }
+            }
+        }
+        if (!entities.isEmpty()) {
+            var entityDir = staging.resolve("entities");
+            var entityInfo = new RegionStorageInfo(name, Level.OVERWORLD, "entities");
+            for (var group : group(entities).values()) {
+                try (var region = new RegionFile(entityInfo, regionPath(entityDir, group.getFirst().getKey()), entityDir, false)) {
+                    for (var entry : group) {
+                        try (var in = region.getChunkDataInputStream(entry.getKey())) {
+                            if (in == null) throw new IOException("Missing entity chunk " + entry.getKey());
+                            var tag = NbtIo.read(in, NbtAccounter.unlimitedHeap());
+                            var position = tag.getIntArray("Position").orElseThrow(() -> new IOException("Missing entity position."));
+                            if (position.length != 2 || position[0] != entry.getKey().x || position[1] != entry.getKey().z
+                                    || tag.getList("Entities").isEmpty())
+                                throw new IOException("Invalid entity chunk " + entry.getKey());
+                        }
                     }
                 }
             }
