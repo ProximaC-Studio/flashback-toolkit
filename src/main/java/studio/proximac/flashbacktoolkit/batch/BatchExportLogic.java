@@ -97,11 +97,10 @@ public final class BatchExportLogic {
             useVideoCodec = null;
             encoder = null;
             shouldRecordAudio = false;
-        } else if (useVideoCodec != null && settings.selectedVideoEncoder != null
-                && settings.selectedVideoEncoder.length == 1) {
+        } else if (useVideoCodec != null) {
             String[] encoders = useVideoCodec.getEncoders();
-            int index = settings.selectedVideoEncoder[0];
-            encoder = (index >= 0 && index < encoders.length) ? encoders[index] : encoders[0];
+            encoder = Arrays.asList(encoders).contains(settings.selectedVideoEncoder)
+                    ? settings.selectedVideoEncoder : (encoders.length == 0 ? null : encoders[0]);
         } else {
             encoder = null;
         }
@@ -194,6 +193,7 @@ public final class BatchExportLogic {
                     settings.orthographicZoom[0],
                     Math.max(1.0f, settings.framerate[0]),
                     settings.resetRng,
+                    false,
                     settings.container,
                     useVideoCodec,
                     encoder,
@@ -201,7 +201,6 @@ public final class BatchExportLogic {
                     transparent,
                     settings.ssaa,
                     settings.noGui,
-                    shouldRecordAudio,
                     settings.stereoAudio,
                     useAudioCodec,
                     outputPath,

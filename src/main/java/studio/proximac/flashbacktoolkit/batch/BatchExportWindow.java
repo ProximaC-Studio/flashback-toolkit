@@ -6,7 +6,7 @@ import com.moulberry.flashback.combo_options.VideoCodec;
 import com.moulberry.flashback.combo_options.VideoContainer;
 import com.moulberry.flashback.editor.ui.ImGuiHelper;
 import com.moulberry.flashback.editor.ui.ReplayUI;
-import com.moulberry.flashback.exporting.AsyncFileDialogs;
+import com.moulberry.flashback.utils.AsyncFileDialogs;
 import com.moulberry.flashback.state.EditorScene;
 import com.moulberry.flashback.state.EditorState;
 import com.moulberry.flashback.state.EditorStateManager;
@@ -280,13 +280,17 @@ public final class BatchExportWindow {
             VideoCodec newCodec = ImGuiHelper.enumCombo(I18n.get("flashback.codec"), settings.videoCodec, codecs);
             if (newCodec != settings.videoCodec) {
                 settings.videoCodec = newCodec;
-                settings.selectedVideoEncoder[0] = 0;
+                settings.selectedVideoEncoder = null;
             }
         }
 
         String[] encoders = settings.videoCodec.getEncoders();
         if (encoders.length > 1) {
-            ImGuiHelper.combo(I18n.get("flashback.encoder"), settings.selectedVideoEncoder, encoders);
+            int index = Math.max(0, Arrays.asList(encoders).indexOf(settings.selectedVideoEncoder));
+            int[] selected = {index};
+            if (ImGuiHelper.combo(I18n.get("flashback.encoder"), selected, encoders)) {
+                settings.selectedVideoEncoder = encoders[selected[0]];
+            }
         }
 
         if (settings.videoCodec != VideoCodec.GIF) {

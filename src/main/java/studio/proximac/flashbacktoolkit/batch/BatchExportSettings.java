@@ -36,7 +36,7 @@ public class BatchExportSettings {
 
     public VideoContainer container = null;
     public VideoCodec videoCodec = null;
-    public int[] selectedVideoEncoder = {0};
+    public String selectedVideoEncoder;
     public boolean useMaximumBitrate = true;
     public String bitrateText = "20m";
 
@@ -77,9 +77,7 @@ public class BatchExportSettings {
         settings.noGui = config.internalExport.noGui;
         settings.container = config.internalExport.container;
         settings.videoCodec = config.internalExport.videoCodec;
-        if (config.internalExport.selectedVideoEncoder != null && config.internalExport.selectedVideoEncoder.length == 1) {
-            settings.selectedVideoEncoder = config.internalExport.selectedVideoEncoder.clone();
-        }
+        settings.selectedVideoEncoder = config.internalExport.selectedVideoEncoder;
         settings.useMaximumBitrate = config.internalExport.useMaximumBitrate;
         settings.transparentBackground = config.internalExport.transparentBackground;
         settings.recordAudio = config.internalExport.recordAudio;
