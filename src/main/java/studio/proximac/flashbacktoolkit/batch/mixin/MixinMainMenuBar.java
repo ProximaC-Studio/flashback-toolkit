@@ -1,6 +1,7 @@
 package studio.proximac.flashbacktoolkit.batch.mixin;
 
 import studio.proximac.flashbacktoolkit.batch.BatchExportWindow;
+import studio.proximac.flashbacktoolkit.framing.FramingGuides;
 import com.moulberry.flashback.editor.ui.windows.MainMenuBar;
 import imgui.moulberry90.ImGui;
 import net.minecraft.client.resources.language.I18n;
@@ -18,6 +19,7 @@ public class MixinMainMenuBar {
 
     @Inject(method = "renderInner", at = @At("TAIL"))
     private static void flashback_toolkit$addQueueAllScenesButton(CallbackInfo ci) {
+        if (ImGui.menuItem("Toolkit framing guides")) FramingGuides.toggleWindow();
         if (ImGui.menuItem(I18n.get("flashback_toolkit.menu.queue_all_scenes") + "##FlashbatchQueueAllScenes")) {
             BatchExportWindow.open();
         }
