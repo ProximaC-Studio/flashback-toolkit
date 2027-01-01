@@ -43,7 +43,7 @@ jar {
 
 tasks.register('modelChecks', JavaExec) {
     dependsOn testClasses
-    classpath = sourceSets.test.runtimeClasspath
+    classpath = sourceSets.test.output + sourceSets.main.output
     mainClass = 'studio.proximac.flashbacktoolkit.ModelChecks'
 }
 check.dependsOn modelChecks
