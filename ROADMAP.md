@@ -48,6 +48,14 @@
 - Evaluate whether Citizens-specific metadata or integration is available and useful. Compare recorded NPCs with player entities before choosing optimizations.
 - Explore visibility culling, level of detail or other rendering optimizations where appropriate, while preserving NPC appearance in exports.
 
+### Phase 8 — Lighting controls
+
+- Add a lighting element to the timeline's Add menu if the Flashback integration allows it.
+- Explore brightness keyframes that interpolate between values like FOV keyframes. Investigate how to apply the setting during preview and export and restore the user's normal brightness afterward.
+- Investigate non-destructive, positionable light sources for cinematic lighting. Explore keyframing position, intensity and falloff, and whether color can be supported.
+- Evaluate client-side lighting or visual effects against Minecraft's block-light system. Check chunk updates, shadows, entity lighting and export consistency before choosing an approach.
+- Keep virtual lights separate from recorded world data. Assess performance and compatibility with other rendering mods.
+
 These ideas are unimplemented. Phase numbers indicate a tentative order and can change after research.
 
 ## Release checks
