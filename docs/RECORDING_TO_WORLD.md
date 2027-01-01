@@ -24,6 +24,17 @@ The exported level remains an overworld. Nether and End options change terrain g
 
 Seek to visible terrain and keep the replay paused while the snapshot is captured. The viewed dimension can have a custom server name such as `minecraft:spawn3`. Capturing chunks runs on the replay server thread and may briefly freeze playback. Writing the files runs in the background. Closing Minecraft during export can leave a temporary `.flashback-toolkit-export-*` directory in the game directory.
 
+## Game rules
+
+Choose a **Rule preset** before exporting. The values are saved in the new world before its first load.
+
+- **Vanilla** uses the standard values for the listed rules.
+- **Preserve map** sets random tick speed to 0, freezes time and weather, disables mob spawning and mob griefing, and sets fire spread radius to 0.
+- **Custom** lets you adjust random tick speed, time, weather, mob spawning, mob griefing, fire spread radius and keep inventory. Expand **Customize game rules** to edit any preset.
+- **Difficulty** is independent of the preset and defaults to Peaceful.
+
+For a map with ice, choose **Preserve map** or set **Random tick speed** to 0. Ordinary ice can melt from nearby block light through random ticks. This also stops other random-tick behavior such as crop growth and leaf decay. Scheduled updates, player actions and mods can still change blocks.
+
 ## Current limitations
 
 - Only chunks marked as received by Flashback in the viewed dimension are exported. The exporter refuses snapshots with more than 2,048 marked chunks. The viewed dimension must have the same height range as the vanilla overworld.

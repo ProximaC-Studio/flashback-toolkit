@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0-alpha.5 — Unreleased
+
+- Add pre-export game rules and difficulty controls, including a Preserve map preset.
+
 ## 0.3.0-alpha.4 — Unreleased
 
 - Add Normal, Flat, Void, Nether and End terrain choices to recording-to-world export. Recorded blocks remain unchanged.
