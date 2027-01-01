@@ -20,6 +20,7 @@ public final class CutEditor {
     private static volatile boolean preview = true;
     private static EditorScene selectedScene;
     private static CutRange selected;
+    private static final int[] editStart = {0}, editEnd = {0};
     private static final Map<EditorScene, History> histories = new WeakHashMap<>();
 
     private static final class History {
@@ -35,6 +36,10 @@ public final class CutEditor {
     public static void select(EditorScene scene, CutRange cut) {
         selectedScene = scene;
         selected = cut;
+        if (cut != null) {
+            editStart[0] = cut.start();
+            editEnd[0] = cut.end();
+        }
     }
 
     public static boolean isSelected(EditorScene scene, CutRange cut) {
@@ -114,17 +119,16 @@ public final class CutEditor {
                     change(state, scene, next, false, false);
                     select(scene, null);
                 } else if (ImGui.collapsingHeader("Advanced tick controls")) {
-                    int[] start = {selected.start()}, end = {selected.end()};
-                    ImGuiHelper.inputInt("Start tick", start);
-                    ImGuiHelper.inputInt("End tick", end);
-                    if (ImGui.button("Apply bounds") && start[0] >= 0 && end[0] > start[0] && end[0] <= total) {
+                    ImGuiHelper.inputInt("Start tick", editStart);
+                    ImGuiHelper.inputInt("End tick", editEnd);
+                    if (ImGui.button("Apply bounds") && editStart[0] >= 0 && editEnd[0] > editStart[0] && editEnd[0] <= total) {
                         var next = new ArrayList<>(cuts);
                         next.remove(selected);
-                        CutRange replacement = new CutRange(start[0], end[0]);
+                        CutRange replacement = new CutRange(editStart[0], editEnd[0]);
                         next.add(replacement);
                         var normalized = CutRanges.normalize(next, total);
                         change(state, scene, normalized, false, false);
-                        select(scene, normalized.stream().filter(r -> r.contains(start[0])).findFirst().orElse(null));
+                        select(scene, normalized.stream().filter(r -> r.contains(editStart[0])).findFirst().orElse(null));
                     }
                 }
             }
