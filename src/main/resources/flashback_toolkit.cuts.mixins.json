@@ -2,6 +2,11 @@
   "required": true,
   "package": "studio.proximac.flashbacktoolkit.cuts.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["EditorSceneMixin"],
-  "injectors": { "defaultRequire": 1 }
+  "client": [
+    "EditorSceneMixin",
+    "TimelineCutsMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }

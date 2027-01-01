@@ -2,6 +2,7 @@ package studio.proximac.flashbacktoolkit.batch.mixin;
 
 import studio.proximac.flashbacktoolkit.batch.BatchExportWindow;
 import studio.proximac.flashbacktoolkit.framing.FramingGuides;
+import studio.proximac.flashbacktoolkit.cuts.CutEditor;
 import com.moulberry.flashback.editor.ui.ReplayUI;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -26,5 +27,6 @@ public class MixinReplayUI {
     private static void flashback_toolkit$renderBatchExportWindow(CallbackInfo ci) {
         BatchExportWindow.render();
         FramingGuides.render();
+        CutEditor.render();
     }
 }
