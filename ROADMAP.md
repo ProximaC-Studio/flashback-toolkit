@@ -31,9 +31,11 @@
 - First-export-menu improvement has not been timed in a controlled comparison.
 - Planned: evaluate further export options against Flashback Extras and user feedback.
 
-## Future ideas — Research and planning only
+## Remaining phases
 
 ### Phase 6 — Recording to world conversion
+
+- Experimental first increment: export currently loaded, recorded overworld chunks at the paused tick into a separate world. In-game verification is pending.
 
 - Investigate converting Flashback recordings into playable Minecraft worlds.
 - Assess which world state is actually recorded, including missing chunks, entities and server-side data. Document what can be reconstructed and what cannot.

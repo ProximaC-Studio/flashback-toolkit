@@ -1,6 +1,11 @@
 # Changelog
 
-## 0.3.0-alpha.1 — Unreleased
+## 0.3.0-alpha.2 — Unreleased
+
+- Begin Phase 6 with an experimental paused-replay overworld snapshot exporter. In-game verification is pending.
+- Defer Phase 5 until the remaining planned phases are complete.
+
+## 0.3.0-alpha.1
 
 - Preload FFmpeg after a replay opens and warm Flashback's export codec caches on the client thread.
 - Add quick YouTube, Shorts, Reels and square formats to the batch and native export windows.

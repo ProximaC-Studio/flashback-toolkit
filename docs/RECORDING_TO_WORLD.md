@@ -1,0 +1,26 @@
+# Recording to world
+
+The experimental converter exports a snapshot of the currently loaded replay overworld. It creates a new singleplayer world under the Minecraft game's `saves` directory. The original replay is unchanged.
+
+## Usage
+
+1. Open a Flashback replay and seek to the desired tick.
+2. Pause playback and finish any video export.
+3. Open **Recording to world...** from the replay editor menu.
+4. Choose **Export snapshot** and wait for the output path to appear.
+5. Return to the title screen and look for the new world in Singleplayer.
+
+Keep the replay paused while the snapshot is captured. Capturing chunks runs on the replay server thread and may briefly freeze playback. Writing the files runs in the background. Closing Minecraft during export can leave a temporary `.flashback-toolkit-export-*` directory in the game directory.
+
+## Current limitations
+
+- Only overworld chunks marked as received by Flashback and still loaded at the selected tick are exported. Unavailable chunks are reported in the result. The exporter refuses snapshots with more than 2,048 marked chunks.
+- Other dimensions, entities including players and NPCs, inventories, server data and unrecorded chunks are not reconstructed. Available block entities are included through Minecraft's chunk serializer.
+- Unrecorded terrain uses vanilla normal generation with seed 0. The original server seed and terrain outside the recording are generally unknown. Expect seams at the boundary.
+- The new world uses creative mode. Its spawn is chosen in an available chunk near the replay viewer.
+- This is an experimental first increment. Opening the generated world in Minecraft and verifying terrain and block entities still needs in-game testing. Keep a backup of important data.
+- The integration uses Flashback 0.39.10's internal recorded-chunk index. If that field changes, export fails rather than falling back to arbitrary generated chunks.
+
+## Planned work
+
+Investigate collecting chunks over a replay interval, preserving additional dimensions and reconstructing supported entities and world state. Validate exported worlds in vanilla Minecraft and with modded blocks before treating the converter as stable.
