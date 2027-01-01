@@ -1,6 +1,7 @@
 package studio.proximac.flashbacktoolkit;
 
 import studio.proximac.flashbacktoolkit.audio.AudioClipSettings;
+import studio.proximac.flashbacktoolkit.audio.AudioTrim;
 import studio.proximac.flashbacktoolkit.framing.FrameGeometry;
 
 public final class ModelChecks {
@@ -15,6 +16,18 @@ public final class ModelChecks {
         near(AudioClipSettings.DEFAULT.duration(10), 10);
         near(new AudioClipSettings(1, 12, 8, 0, 0).duration(10), 0);
         near(new AudioClipSettings(Float.NaN, -1, 0, 0, 0).volume(), 1);
+        var left = AudioTrim.resize(AudioTrim.Edge.LEFT, clip, 10, 100, -1, -1, -20);
+        if (left.tick() != 80) throw new AssertionError("Left extension tick");
+        near(left.settings().sourceStart(), 1);
+        near(left.settings().end(10), 8);
+        var leftLimit = AudioTrim.resize(AudioTrim.Edge.LEFT, clip, 10, 100, 90, -1, -1000);
+        if (leftLimit.tick() != 91) throw new AssertionError("Previous clip boundary");
+        var right = AudioTrim.resize(AudioTrim.Edge.RIGHT, clip, 10, 100, -1, -1, 100);
+        near(right.settings().end(10), 10);
+        var rightLimit = AudioTrim.resize(AudioTrim.Edge.RIGHT, clip, 10, 100, -1, 180, 100);
+        near(rightLimit.settings().end(10), 6);
+        var shortClip = AudioTrim.resize(AudioTrim.Edge.RIGHT, clip, 10, 100, -1, -1, -1000);
+        near(shortClip.settings().duration(10), 0.05f);
         var portrait = FrameGeometry.fit(0, 0, 1920, 1080, 9, 16);
         near(portrait.height(), 1080);
         near(portrait.width(), 607.5f);
