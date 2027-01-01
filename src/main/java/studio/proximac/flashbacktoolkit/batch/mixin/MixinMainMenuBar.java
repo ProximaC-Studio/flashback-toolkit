@@ -1,6 +1,7 @@
 package studio.proximac.flashbacktoolkit.batch.mixin;
 
 import studio.proximac.flashbacktoolkit.batch.BatchExportWindow;
+import studio.proximac.flashbacktoolkit.world.WorldConverter;
 import studio.proximac.flashbacktoolkit.framing.FramingGuides;
 import studio.proximac.flashbacktoolkit.cuts.CutEditor;
 import studio.proximac.flashbacktoolkit.audio.AudioTimelineActions;
@@ -21,6 +22,7 @@ public class MixinMainMenuBar {
 
     @Inject(method = "renderInner", at = @At("TAIL"))
     private static void flashback_toolkit$addQueueAllScenesButton(CallbackInfo ci) {
+        if (ImGui.menuItem("Recording to world...")) WorldConverter.open();
         if (ImGui.menuItem("Add cut at playhead")) CutEditor.addAtPlayhead();
         if (ImGui.menuItem("Replay cuts...")) CutEditor.open();
         if (ImGui.menuItem("Split all audio at playhead")) AudioTimelineActions.splitAtPlayhead();
