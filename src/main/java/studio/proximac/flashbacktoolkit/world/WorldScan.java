@@ -100,6 +100,8 @@ public final class WorldScan {
         var scan = active;
         if (scan == null || scan.phase == Phase.FORWARD || scan.finishing || level == null
                 || level.getServer() != scan.replay || !level.dimension().equals(scan.dimension)) return;
+        synchronized (scan) {
+        if (scan.finishing) return;
         try {
             if (fullChunk) scan.received.add(position);
             else if (!scan.received.contains(position) || !((ServerLevelExt) level).flashback$shouldSendChunk(position)) return;
@@ -109,14 +111,18 @@ public final class WorldScan {
         } catch (Exception | LinkageError e) {
             scan.abort(e, true);
         }
+        }
     }
 
     /** Flush before the next tick can replace the dimension or its chunks. */
     public static void beforeNextTick(ReplayServer replay) {
         var scan = active;
         if (scan == null || scan.replay != replay || scan.finishing) return;
-        try { scan.flush(); }
-        catch (Exception | LinkageError e) { scan.abort(e, true); }
+        synchronized (scan) {
+            if (scan.finishing) return;
+            try { scan.flush(); }
+            catch (Exception | LinkageError e) { scan.abort(e, true); }
+        }
     }
 
     private void flush() {
@@ -139,12 +145,17 @@ public final class WorldScan {
     public static void actionsComplete(ReplayServer replay, int currentTick) {
         var scan = active;
         if (scan == null || scan.replay != replay || scan.finishing) return;
+        synchronized (scan) {
+        if (scan.finishing) return;
         try {
             if (scan.cancelled || !replay.replayPaused || Flashback.isExporting()) {
                 scan.abort(new IllegalStateException("Recording scan cancelled."), true);
                 return;
             }
-            if (replay.jumpToTick() >= 0 || currentTick != scan.requested) return;
+            if (replay.jumpToTick() >= 0) return;
+            if (replay.getReplayTick() != scan.requested)
+                throw new IllegalStateException("The playhead moved during the scan.");
+            if (currentTick != scan.requested) return;
             if (scan.phase == Phase.FORWARD) {
                 scan.phase = Phase.REWIND;
                 scan.requested = 0;
@@ -177,6 +188,7 @@ public final class WorldScan {
         } catch (Exception | LinkageError e) {
             scan.abort(e, true);
         }
+        }
     }
 
     private void finish() {
@@ -193,8 +205,9 @@ public final class WorldScan {
         replay.replayPaused = true;
         replay.goToReplayTick(originalTick);
         status = "Validating and saving world...";
-        writing.thenRunAsync(() -> {
+        writing.whenCompleteAsync((unused, failure) -> {
             try {
+                if (failure != null) throw new IllegalStateException("Chunk writing failed.", failure);
                 var path = WorldSnapshotWriter.finish(gameDirectory, staging, settings.name(), levelData, entityRegions, positions);
                 status = "Saved " + positions.size() + " chunks and " + entities.size() + " entities at " + path;
                 WorldConverter.notifyClient("World saved: " + path.getFileName());
@@ -229,10 +242,14 @@ public final class WorldScan {
     public static void clientTick() {
         var scan = active;
         if (scan == null || scan.finishing) return;
-        if (Flashback.getReplayServer() != scan.replay) {
-            scan.abort(new IllegalStateException("Replay closed."), false);
-        } else if (System.nanoTime() - scan.lastProgress > 120_000_000_000L) {
-            scan.abort(new IllegalStateException("Replay scan timed out."), true);
+        boolean closed = Flashback.getReplayServer() != scan.replay;
+        boolean timeout = System.nanoTime() - scan.lastProgress > 120_000_000_000L;
+        if (closed || timeout || scan.cancelled) {
+            synchronized (scan) {
+                if (scan.finishing) return;
+                scan.abort(new IllegalStateException(closed ? "Replay closed."
+                        : scan.cancelled ? "Recording scan cancelled." : "Replay scan timed out."), !closed);
+            }
         }
     }
 
