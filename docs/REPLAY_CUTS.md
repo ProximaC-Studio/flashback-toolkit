@@ -13,7 +13,14 @@ Click a cut's strip or its row in **Replay cuts...** to select it. Each compact 
 
 ## Preview and export
 
-**Skip cuts during playback** makes a playing replay jump over marked ranges. Paused seeking still lets you inspect the original footage. The toggle affects preview only.
+Select a cut and choose its mode under **Selected cut mode**.
+
+- **Hard cut** skips the range during replay playback and export. The player and camera can jump to their positions after the cut.
+- **Video only** keeps replay playback continuous and removes the range only from the exported video. The exported video still jumps between the retained frames.
+
+Hard cuts use blue timeline strips and video-only cuts use green strips. Existing cuts default to hard cuts.
+
+**Skip hard cuts during playback** makes a playing replay jump over hard-cut ranges. Paused seeking still lets you inspect the original footage. The toggle affects preview only.
 
 Flashback's normal export and Toolkit's batch queue omit the marked ranges and write the remaining frames into one video. The export's existing start/end selection still applies. An entirely removed export range is rejected.
 

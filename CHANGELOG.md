@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0-alpha.5 — Unreleased
+
+- Add per-cut hard and video-only modes. Video-only cuts leave replay playback continuous.
+
 ## 0.2.0-alpha.4 — Unreleased
 
 - Compact cut rows and use a small delete button. Fit and clip labels to prevent overlap in narrow panels. Hover a row for precise times and duration.
