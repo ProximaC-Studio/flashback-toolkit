@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0-alpha.1 — Unreleased
+
+- Preload FFmpeg after a replay opens and warm Flashback's export codec caches on the client thread.
+- Add quick YouTube, Shorts, Reels and square formats to the batch and native export windows.
+- Save and apply named export presets from Flashback's normal export window.
+
 ## 0.2.0
 
 - Add non-destructive replay cuts with timeline handles, selection, deletion and undo/redo.

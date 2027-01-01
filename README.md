@@ -26,6 +26,10 @@ Audio settings are stored with the keyframes in the replay project. The addon ap
 
 ### Batch export and presets
 
+The normal Flashback export window includes **Toolkit presets**. Apply a quick format or save the current export settings under a name. Named presets are shared with the batch window. Quick formats set resolution, frame rate and editable H.264 bitrate targets.
+
+After a replay opens, Toolkit preloads FFmpeg in the background and warms Flashback's codec caches over client ticks. This can reduce the first export menu delay. It does not accelerate rendering, and the improvement has yet to be measured in game.
+
 Open **Queue All Scenes...** from the replay editor menu bar. Select scenes, choose a time range, set the filename pattern and enter an existing output directory. Save or load named presets in the batch window. Presets are stored in `config/flashback-toolkit/export-presets.json` relative to the Minecraft game directory.
 
 The batch tool adds jobs to Flashback's render queue. Open the queue and start rendering when ready. An invalid or empty destination falls back to Flashback's default export directory if it exists, then to the game directory. Check the destination before rendering.

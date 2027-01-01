@@ -24,8 +24,10 @@
 ## Phase 4 — Export tools
 
 - Implemented: batch queue, destination selection, named presets, common dimensions and framing overlays.
+- Implemented: shared quick formats and named presets in the native export window.
+- Implemented: background FFmpeg loading and incremental client-thread codec cache warmup after replay load.
 - Planned: validate batch output and preset restoration in game.
-- Planned: reduce first-export-menu delay after profiling Flashback's initialization. Any background work must respect the rendering and audio threads.
+- Verify in game: measure first-export-menu delay with and without warmup, and check native preset application and restoration.
 - Planned: evaluate further export options against Flashback Extras and user feedback.
 
 ## Future ideas — Research and planning only
