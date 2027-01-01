@@ -2,6 +2,6 @@
   "required": true,
   "package": "studio.proximac.flashbacktoolkit.batch.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["MixinMainMenuBar", "MixinReplayUI"],
+  "client": ["MixinMainMenuBar", "MixinReplayUI", "StartExportWindowMixin"],
   "injectors": { "defaultRequire": 1 }
 }

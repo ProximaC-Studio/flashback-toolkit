@@ -137,6 +137,15 @@ public final class BatchExportWindow {
 
     private static void renderPresets() {
         ImGuiHelper.separatorWithText("Export presets");
+        if (ImGui.beginCombo("Quick format", "Choose format")) {
+            for (var profile : QuickExportProfiles.all()) {
+                if (ImGui.selectable(profile.name())) {
+                    profile.apply(settings);
+                    bitrateField.set(settings.bitrateText);
+                }
+            }
+            ImGui.endCombo();
+        }
         ImGui.inputText("Preset name", presetName);
         if (ImGui.button("Save preset")) {
             String name = ImGuiHelper.getString(presetName).trim();
