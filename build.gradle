@@ -33,4 +33,6 @@ processResources {
 }
 jar {
     from('LICENSE') { rename { 'LICENSE-flashback-toolkit' } }
+    from('THIRD_PARTY_NOTICES.md')
+    from('licenses') { into 'licenses' }
 }
