@@ -16,9 +16,10 @@
 
 ## Phase 3 — Replay cuts
 
-- Planned: mark cut boundaries, remove ranges non-destructively, preview jumps and export retained segments as one video.
-- Planned: synchronize camera and audio across cuts and speed changes.
-- This phase is not implemented.
+- Experimental implementation: mark, merge, remove and save non-destructive cut ranges per scene, with timeline indicators and cut undo/redo.
+- Experimental implementation: skip cuts during playback and filter export frames into one video using source-time keyframes and a continuous client clock.
+- Verify in game: camera, audio, timelapse and freeze behavior at cut boundaries, including saved projects and batch exports.
+- Planned: a condensed timeline view and further synchronization improvements as needed.
 
 ## Phase 4 — Export tools
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0-alpha.1 — Unreleased
+
+- Add experimental non-destructive replay cuts, preview skipping and single-video export filtering.
+- Save cut ranges per scene and provide cut undo/redo controls.
+- In-game synchronization and export testing remain pending.
+
 ## 0.1.0
 
 Initial release for Minecraft 1.21.11 and Flashback 0.39.10.

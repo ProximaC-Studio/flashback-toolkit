@@ -38,6 +38,10 @@ Open **Toolkit framing guides** to show an aspect-ratio overlay with optional ce
 
 The overlay is a preview aid. Set the output dimensions in the batch export window using the size buttons or custom resolution. Vertical 1080 uses 1080 × 1920 and portrait 4:5 uses 1080 × 1350. The overlay does not crop or reframe the camera automatically.
 
+### Replay cuts (experimental)
+
+Open **Replay cuts...** to mark ranges to omit. The original recording and keyframes remain unchanged. Playback can skip marked ranges, and exports retain the remaining segments in one video. See [Replay cuts](docs/REPLAY_CUTS.md) for the workflow and current limitations.
+
 ## Build and development
 
 Install JDK 25 for Gradle and a JDK 21 toolchain for compiling the mod. Minecraft itself runs on Java 21. Then run
