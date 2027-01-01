@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0-alpha.3 — Unreleased
+
+- Redesign the cuts panel with a scrollable selection list, time ranges, durations and inline deletion.
+
 ## 0.2.0-alpha.2 — Unreleased
 
 - Add cuts around the playhead in one click and resize their timeline handles.
