@@ -49,7 +49,7 @@ public final class CutEditor {
         }
         int tick = replay.getReplayTick();
         int total = replay.getTotalReplayTicks();
-        boolean visible = ImGui.begin("Replay cuts", open);
+        boolean visible = ImGui.begin("Replay cuts");
         try {
             if (!visible) return;
             ImGui.text("Scene: " + (scene.name == null ? "Unnamed" : scene.name));

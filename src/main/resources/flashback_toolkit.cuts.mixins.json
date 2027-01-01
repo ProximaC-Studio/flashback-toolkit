@@ -4,7 +4,9 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "EditorSceneMixin",
-    "TimelineCutsMixin"
+    "TimelineCutsMixin",
+    "ExportTickAccessor",
+    "ExportJobMixin"
   ],
   "injectors": {
     "defaultRequire": 1
