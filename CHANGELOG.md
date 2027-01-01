@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0-alpha.4 — Unreleased
+
+- Add Normal, Flat, Void, Nether and End terrain choices to recording-to-world export. Recorded blocks remain unchanged.
+
 ## 0.3.0-alpha.3 — Unreleased
 
 - Fix snapshot lookup for custom replay dimensions by exporting the viewed dimension into the new world’s overworld.

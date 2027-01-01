@@ -7,8 +7,20 @@ The experimental converter exports a snapshot of the currently viewed replay dim
 1. Open a Flashback replay and seek to the desired tick.
 2. Pause playback and finish any video export.
 3. Open **Recording to world...** from the replay editor menu.
-4. Choose **Export snapshot** and wait for the output path to appear.
+4. Choose a **World type**, then select **Export snapshot** and wait for the output path to appear.
 5. Return to the title screen and look for the new world in Singleplayer.
+
+## World types
+
+The choice controls terrain generated outside the recorded chunks, using seed 0. Recorded blocks retain their original coordinates and are never replaced by the selected generator.
+
+- **Normal** uses the vanilla overworld generator.
+- **Flat** uses Minecraft's default superflat preset.
+- **Void** generates air with the void biome and no platform.
+- **Nether** uses the vanilla Nether terrain generator.
+- **End** uses the vanilla End terrain generator.
+
+The exported level remains an overworld. Nether and End options change terrain generation, while sky, lighting rules, portals and other dimension behavior remain those of the overworld. The usual Nether and End dimensions remain available separately. Terrain seams can appear at the edge of recorded chunks.
 
 Seek to visible terrain and keep the replay paused while the snapshot is captured. The viewed dimension can have a custom server name such as `minecraft:spawn3`. Capturing chunks runs on the replay server thread and may briefly freeze playback. Writing the files runs in the background. Closing Minecraft during export can leave a temporary `.flashback-toolkit-export-*` directory in the game directory.
 
