@@ -41,7 +41,7 @@ public final class CutRanges {
 
     public static boolean crossesCut(List<CutRange> ranges, double previous, double current) {
         for (var range : ranges) {
-            if (previous < range.end() && current >= range.end() && previous <= range.start()) return true;
+            if (previous < range.end() && current >= range.end() && current > previous) return true;
             if (range.start() > current) break;
         }
         return false;
