@@ -14,7 +14,11 @@ public final class ExportCuts {
     public static List<?> filter(List<?> ticks, List<CutRange> cuts, int start, double fps) {
         if (cuts.isEmpty() || ticks.isEmpty()) return ticks;
         var frames = new ArrayList<CutFrameClock.Frame>(ticks.size());
-        for (Object tick : ticks) frames.add(((ExportTickAccessor) tick).toolkit$frame());
+        for (Object tick : ticks) {
+            var access = (ExportTickAccessor) tick;
+            frames.add(new CutFrameClock.Frame(access.toolkit$getServerTick(),
+                    access.toolkit$getClientTick(), access.toolkit$isFrozen()));
+        }
         var mapped = CutFrameClock.map(frames, cuts, start, fps);
         var result = new ArrayList<Object>(mapped.size());
         for (var entry : mapped) {
