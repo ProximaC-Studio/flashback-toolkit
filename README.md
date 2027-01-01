@@ -2,7 +2,7 @@
 
 An unofficial, client-side Fabric addon for [Flashback](https://github.com/Moulberry/Flashback) that adds audio editing, batch export and framing guides to the replay editor.
 
-**Development preview:** The current version targets Minecraft 1.21.11 and Flashback 0.39.10. The project builds and its standalone model checks pass. In-game playback, export and compatibility still need hands-on verification. Keep a backup of important replay projects.
+**Initial release:** This version targets Minecraft 1.21.11 and Flashback 0.39.10. The project builds and its standalone model checks pass. In-game playback, export and compatibility still need hands-on verification. Keep a backup of important replay projects.
 
 ## Installation
 
@@ -12,7 +12,7 @@ The development build requires Java 21, Fabric Loader 0.19.5 or later, Fabric AP
 
 ### Audio editing
 
-Select an imported audio keyframe in the Flashback timeline to edit its volume, source start and end, and fade durations with sliders styled like Flashback’s FOV control. Volume ranges from 0 to 2, with 1 representing the original level. Times are in seconds. The source end slider shows the effective end of the file by default. The source file remains unchanged.
+Select an imported audio keyframe in the Flashback timeline to edit its volume and fade durations with sliders styled like Flashback’s FOV control. Open **Advanced** for precise source start and end controls. Volume ranges from 0 to 2, with 1 representing the original level. Times are in seconds. The source end slider shows the effective end of the file by default. The source file remains unchanged.
 
 Use **Split all audio at playhead** in the replay editor menu bar to split each enabled audio track that has a clip spanning the playhead. Flashback's undo and redo history handles the split. Move keyframes using the native timeline controls and adjust source times in the keyframe editor.
 
