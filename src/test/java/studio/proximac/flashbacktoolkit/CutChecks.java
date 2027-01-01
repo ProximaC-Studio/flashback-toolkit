@@ -3,6 +3,8 @@ package studio.proximac.flashbacktoolkit;
 import studio.proximac.flashbacktoolkit.cuts.CutFrameClock;
 import studio.proximac.flashbacktoolkit.cuts.CutRange;
 import studio.proximac.flashbacktoolkit.cuts.CutMode;
+import studio.proximac.flashbacktoolkit.cuts.CrossfadeClock;
+import studio.proximac.flashbacktoolkit.cuts.CrossfadePixels;
 import studio.proximac.flashbacktoolkit.cuts.CutRanges;
 
 import java.util.List;
@@ -29,19 +31,36 @@ public final class CutChecks {
                 || !new CutRange(40, 99).equals(CutRanges.resize(existing, existing.getFirst(), false, 200, 200))) {
             throw new AssertionError("Cut handle limits");
         }
-        var video = new CutRange(10, 20, CutMode.VIDEO_ONLY);
+        var video = new CutRange(10, 20, CutMode.CROSSFADE);
         var hard = new CutRange(20, 30, CutMode.HARD);
         var mixed = CutRanges.normalize(List.of(video, hard), 50);
         if (!mixed.equals(List.of(video, hard))
-                || CutRanges.nextPlaybackTick(mixed, 15) != 15
+                || CutRanges.nextPlaybackTick(mixed, 15) != 30
                 || CutRanges.nextPlaybackTick(mixed, 20) != 30
                 || CutRanges.nextRetained(mixed, 15) != 30
-                || !CutRanges.resize(mixed, video, true, 5, 50).equals(new CutRange(5, 20, CutMode.VIDEO_ONLY))) {
+                || !CutRanges.resize(mixed, video, true, 5, 50).equals(new CutRange(5, 20, CutMode.CROSSFADE))) {
             throw new AssertionError("Cut modes must survive editing and differ in playback");
         }
         var overlap = CutRanges.normalize(List.of(video, new CutRange(15, 25)), 50);
         if (!overlap.equals(List.of(video, new CutRange(20, 25)))) {
             throw new AssertionError("Mixed mode overlap: " + overlap);
+        }
+        if (CrossfadePixels.blend(0x00000000, 0xffffffff, 128) != 0x7f7f7f7f
+                || CrossfadePixels.blend(0x12345678, 0xabcdef01, 0) != 0x12345678
+                || CrossfadePixels.blend(0x12345678, 0xabcdef01, 256) != 0xabcdef01) {
+            throw new AssertionError("Crossfade channel blending");
+        }
+        var clock = new CrossfadeClock(List.of(new CutRange(10, 20, CutMode.CROSSFADE, 500),
+                new CutRange(40, 50)), 20);
+        if (clock.advance(9) || clock.weight() != 1 || !clock.advance(20)
+                || Math.abs(clock.weight() - 1.0 / 11) > 0.00001
+                || clock.advance(21) || Math.abs(clock.weight() - 2.0 / 11) > 0.00001
+                || clock.advance(50) || clock.weight() != 1) {
+            throw new AssertionError("Crossfade timing and hard cut reset");
+        }
+        if (new CutRange(0, 1, CutMode.VIDEO_ONLY, 0).mode() != CutMode.CROSSFADE
+                || new CutRange(0, 1, CutMode.VIDEO_ONLY, 0).fadeMillis() != 500) {
+            throw new AssertionError("Legacy video-only cut migration");
         }
         var frames = java.util.stream.IntStream.range(0, 16)
                 .mapToObj(i -> new CutFrameClock.Frame(i, i, false)).toList();

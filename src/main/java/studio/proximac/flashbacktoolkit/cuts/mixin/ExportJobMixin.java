@@ -2,6 +2,9 @@ package studio.proximac.flashbacktoolkit.cuts.mixin;
 
 import com.moulberry.flashback.editor.ui.ReplayUI;
 import com.moulberry.flashback.exporting.ExportJob;
+import com.moulberry.flashback.exporting.VideoWriter;
+import com.moulberry.flashback.exporting.SaveableFramebufferQueue;
+import studio.proximac.flashbacktoolkit.cuts.ExportFrameAccess;
 import com.moulberry.flashback.exporting.ExportSettings;
 import com.moulberry.flashback.sound.FlashbackAudioManager;
 import net.minecraft.client.Minecraft;
@@ -40,11 +43,17 @@ public class ExportJobMixin {
         }
     }
 
+    @Inject(method = "doExport", at = @At("HEAD"))
+    private void toolkit$configureFrames(VideoWriter writer, SaveableFramebufferQueue queue, CallbackInfo ci) {
+        ((ExportFrameAccess) queue).toolkit$configure(toolkit$exportCuts, settings.framerate());
+    }
+
     @Inject(method = "doExport", at = @At(value = "INVOKE",
             target = "Lcom/moulberry/flashback/exporting/ExportJob;setServerTickAndWait(Lcom/moulberry/flashback/playback/ReplayServer;IZ)V",
             shift = At.Shift.AFTER))
-    private void toolkit$flushAtCut(CallbackInfo ci) {
+    private void toolkit$flushAtCut(VideoWriter writer, SaveableFramebufferQueue queue, CallbackInfo ci) {
         double sourceTick = settings.startTick() + currentTickDouble;
+        ((ExportFrameAccess) queue).toolkit$sourceTick(sourceTick);
         double previous = Double.isNaN(toolkit$lastSourceTick) ? settings.startTick() : toolkit$lastSourceTick;
         if (!toolkit$exportCuts.isEmpty() && CutRanges.crossesCut(toolkit$exportCuts, previous, sourceTick)) {
             // Process the replay packets at the new location before rendering its first frame.

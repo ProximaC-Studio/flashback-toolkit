@@ -1,7 +1,8 @@
 package studio.proximac.flashbacktoolkit.cuts;
 
-/** Controls whether a removed range is also skipped during replay playback. */
 public enum CutMode {
     HARD,
+    CROSSFADE,
+    /** Legacy mode, migrated to CROSSFADE when loaded. */
     VIDEO_ONLY
 }

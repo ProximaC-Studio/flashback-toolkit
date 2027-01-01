@@ -24,6 +24,7 @@ public final class CutEditor {
     private static volatile boolean preview = true;
     private static EditorScene selectedScene;
     private static CutRange selected;
+    private static final float[] fadeSeconds = {0.5f};
     private static final int[] editStart = {0}, editEnd = {0};
     private static final Map<EditorScene, History> histories = new WeakHashMap<>();
 
@@ -43,6 +44,7 @@ public final class CutEditor {
         if (cut != null) {
             editStart[0] = cut.start();
             editEnd[0] = cut.end();
+            fadeSeconds[0] = cut.fadeMillis() / 1000f;
         }
     }
 
@@ -107,7 +109,7 @@ public final class CutEditor {
                 if (ImGui.button("Add cut at playhead", ImGui.getContentRegionAvailX(), ReplayUI.scaleUi(28))) {
                     addAtPlayhead();
                 }
-                if (ImGui.checkbox("Skip hard cuts during playback", preview)) preview = !preview;
+                if (ImGui.checkbox("Skip cuts during playback", preview)) preview = !preview;
 
                 ImGui.separatorText("Cuts (" + cuts.size() + ")");
                 renderList(state, scene, cuts);
@@ -128,9 +130,24 @@ public final class CutEditor {
                         return;
                     }
                     ImGui.sameLine();
-                    if (ImGui.radioButton("Video only", selected.mode() == CutMode.VIDEO_ONLY)) {
-                        setMode(state, scene, cuts, CutMode.VIDEO_ONLY);
+                    if (ImGui.radioButton("Crossfade", selected.mode() == CutMode.CROSSFADE)) {
+                        setMode(state, scene, cuts, CutMode.CROSSFADE);
                         return;
+                    }
+                    if (selected.mode() == CutMode.CROSSFADE) {
+                        ImGui.sliderFloat("Fade duration (s)", fadeSeconds, 0.1f, 2.0f, "%.2f");
+                        if (ImGui.isItemDeactivatedAfterEdit()) {
+                            var replacement = new CutRange(selected.start(), selected.end(), selected.mode(),
+                                    Math.round(fadeSeconds[0] * 1000));
+                            var next = new ArrayList<>(cuts);
+                            int index = next.indexOf(selected);
+                            if (index >= 0) {
+                                next.set(index, replacement);
+                                change(state, scene, next, false, false);
+                                select(scene, replacement);
+                                return;
+                            }
+                        }
                     }
                 }
 
@@ -141,7 +158,7 @@ public final class CutEditor {
                     if (ImGui.button("Apply bounds") && editStart[0] >= 0 && editEnd[0] > editStart[0] && editEnd[0] <= total) {
                         var next = new ArrayList<>(cuts);
                         next.remove(selected);
-                        CutRange replacement = new CutRange(editStart[0], editEnd[0], selected.mode());
+                        CutRange replacement = new CutRange(editStart[0], editEnd[0], selected.mode(), selected.fadeMillis());
                         next.add(replacement);
                         var normalized = CutRanges.normalize(next, total);
                         change(state, scene, normalized, false, false);
@@ -208,7 +225,7 @@ public final class CutEditor {
                         if (hovered) {
                             ImGui.setTooltip(String.format(java.util.Locale.ROOT, "Cut %d: %s (%.2f s)",
                                     i + 1, full, (cut.end() - cut.start()) / 20.0) + "\n"
-                                    + (cut.mode() == CutMode.HARD ? "Hard cut" : "Video only"));
+                                    + (cut.mode() == CutMode.HARD ? "Hard cut" : "Crossfade"));
                         }
                         ImGui.sameLine();
                         ImGui.pushStyleColor(ImGuiCol.Button, 0.35f, 0.19f, 0.20f, 0.65f);
@@ -242,7 +259,7 @@ public final class CutEditor {
 
     private static void setMode(EditorState state, EditorScene scene, List<CutRange> cuts, CutMode mode) {
         if (selected == null || selected.mode() == mode) return;
-        var replacement = new CutRange(selected.start(), selected.end(), mode);
+        var replacement = new CutRange(selected.start(), selected.end(), mode, selected.fadeMillis());
         var next = new ArrayList<>(cuts);
         int index = next.indexOf(selected);
         if (index < 0) return;
