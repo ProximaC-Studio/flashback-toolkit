@@ -15,6 +15,12 @@ repositories {
     }
 }
 
+// Loom remaps Flashback for development and does not retain its nested jars.
+// Load those libraries in the development client without bundling them in Toolkit.
+configurations {
+    flashbackBundle { transitive = false }
+}
+
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     mappings loom.officialMojangMappings()
@@ -22,9 +28,23 @@ dependencies {
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
     if (project.hasProperty('flashbackJar')) {
         modImplementation files(project.property('flashbackJar'))
+        flashbackBundle files(project.property('flashbackJar'))
     } else {
         modImplementation "maven.modrinth:4das1Fjq:${project.flashback_version}"
+        flashbackBundle "maven.modrinth:4das1Fjq:${project.flashback_version}"
     }
+}
+
+def flashbackDevLibraries = file(".gradle/flashback-dev-libs/${project.flashback_version}")
+copy {
+    from zipTree(configurations.flashbackBundle.singleFile)
+    include 'META-INF/jars/*.jar'
+    eachFile { path = name }
+    includeEmptyDirs = false
+    into flashbackDevLibraries
+}
+dependencies {
+    modLocalRuntime files(fileTree(flashbackDevLibraries) { include '*.jar' })
 }
 
 java {
