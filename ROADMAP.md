@@ -36,9 +36,9 @@
 ### Phase 6 — Recording to world conversion
 
 - Implemented and previously verified: export recorded chunks in the viewed dimension as a separate world at the paused tick.
-- Experimental extension: scan the selected dimension across the recording, collect chunk updates and sampled entities, and provide player/NPC markers.
+- Export the paused snapshot with available entities and player/NPC markers. Full-recording scanning has been removed.
 - Implemented: additional world settings and gamerules, safe surface spawn selection and staged chunk validation.
-- Verify the full scan, entity markers and world loading in game.
+- Verify entity markers and world loading in game.
 
 - Investigate converting Flashback recordings into playable Minecraft worlds.
 - Assess which world state is actually recorded, including missing chunks, entities and server-side data. Document what can be reconstructed and what cannot.

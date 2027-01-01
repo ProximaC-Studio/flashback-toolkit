@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0-alpha.4
+
+- Remove full-recording scanning and automatic seeking. World export uses the paused snapshot again.
+
 ## 0.4.0-alpha.3
 
 - Resume scan progress checks even when Flashback is already at the requested tick.

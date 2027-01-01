@@ -16,8 +16,6 @@ import java.util.concurrent.CompletableFuture;
 public final class WorldConverter {
     private static boolean open;
     private static WorldTerrain terrain = WorldTerrain.NORMAL;
-    private static boolean fullRecording = true;
-    private static volatile boolean scanLaunched;
     private static volatile boolean busy;
     private static volatile String status = "";
 
@@ -46,10 +44,9 @@ public final class WorldConverter {
         if (ImGuiHelper.beginPopupModalCloseable("Recording to world (experimental)###ToolkitWorldConverter",
                 ImGuiWindowFlags.AlwaysAutoResize)) {
             ImGui.textUnformatted("Export the viewed dimension as a new overworld.");
-            ImGui.textUnformatted("Only the selected dimension is exported as an overworld.");
-            ImGui.textWrapped("A full scan seeks through the replay to collect chunks from different places.");
-            ImGui.textWrapped("A snapshot exports only the terrain at the current tick.");
-            ImGui.textWrapped("Entities use their last observed state. Player and NPC markers do not preserve skins.");
+            ImGui.textWrapped("Exports recorded chunks and entities available at the paused tick.");
+            ImGui.textWrapped("The viewed dimension becomes the new overworld.");
+            ImGui.textWrapped("Player and NPC markers use armor stands with heads and equipment.");
             ImGui.textUnformatted("New terrain uses the selected seed. Recorded blocks stay unchanged.");
             if (ImGui.beginCombo("World type", terrain.label())) {
                 for (var option : WorldTerrain.values()) {
@@ -63,27 +60,11 @@ public final class WorldConverter {
             WorldSettingsEditor.render();
             WorldRuleEditor.render();
             var replay = Flashback.getReplayServer();
-            boolean scanning = WorldScan.running();
             boolean ready = replay != null && replay.replayPaused && !Flashback.isExporting()
-                    && !busy && !scanning && WorldSettingsEditor.valid();
-            if (!ready && !busy && !scanning) ImGui.textUnformatted("Pause the replay and check settings before exporting.");
-            String message = scanLaunched ? WorldScan.status() : status;
-            if (!message.isEmpty()) ImGui.textWrapped(message);
-            if (ready && ImGui.button("Export current snapshot")) {
-                fullRecording = false;
-                start();
-            }
-            if (ready) {
-                ImGui.sameLine();
-                if (ImGui.button("Scan and export world")) {
-                    fullRecording = true;
-                    start();
-                }
-            }
-            if (scanning) {
-                if (WorldScan.canExportCollected() && ImGui.button("Export collected chunks")) WorldScan.exportCollected();
-                if (ImGui.button("Cancel scan")) WorldScan.cancel();
-            }
+                    && !busy && WorldSettingsEditor.valid();
+            if (!ready && !busy) ImGui.textUnformatted("Pause the replay and check settings before exporting.");
+            if (!status.isEmpty()) ImGui.textWrapped(status);
+            if (ready && ImGui.button("Export snapshot")) start();
             ImGui.sameLine();
             if (ImGui.button("Close")) {
                 visible = false;
@@ -106,8 +87,6 @@ public final class WorldConverter {
         var dimension = minecraft.level.dimension();
         var selectedTerrain = terrain;
         var selectedOptions = WorldSettingsEditor.values();
-        boolean scan = fullRecording;
-        scanLaunched = false;
         var selectedRules = WorldRuleEditor.values();
         var selectedDifficulty = WorldRuleEditor.difficulty();
         var gameDirectory = minecraft.gameDirectory.toPath();
@@ -117,13 +96,6 @@ public final class WorldConverter {
         try {
             replay.executeIfPossible(() -> {
                 try {
-                    if (scan) {
-                        WorldScan.start(replay, dimension, gameDirectory, name, selectedTerrain, selectedRules,
-                                selectedDifficulty, selectedOptions);
-                        scanLaunched = true;
-                        busy = false;
-                        return;
-                    }
                     var snapshot = WorldSnapshot.capture(replay, dimension, name, selectedTerrain, selectedRules,
                             selectedDifficulty, selectedOptions);
                     status = "Writing " + snapshot.chunks().size() + " chunks...";
