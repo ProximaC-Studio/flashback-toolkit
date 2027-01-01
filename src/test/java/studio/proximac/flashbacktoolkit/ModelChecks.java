@@ -12,8 +12,10 @@ public final class ModelChecks {
         if (preserve.randomTickSpeed() != 0 || preserve.advanceTime() || preserve.spawnMobs()) {
             throw new AssertionError("Preserve map rules");
         }
-        var bounded = new WorldRuleValues(-10, true, true, true, true, 5000, false);
-        if (bounded.randomTickSpeed() != 0 || bounded.fireSpreadRadius() != 1000) {
+        var bounded = new WorldRuleValues(-10, true, true, true, true, 5000, false,
+                true, true, true, true, true, true, true, 999, -5);
+        if (bounded.randomTickSpeed() != 0 || bounded.fireSpreadRadius() != 1000
+                || bounded.respawnRadius() != 128 || bounded.snowAccumulationHeight() != 0) {
             throw new AssertionError("Game rule limits");
         }
         var clip = new AudioClipSettings(0.8f, 2, 8, 2, 1);

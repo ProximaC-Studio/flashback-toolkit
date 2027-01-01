@@ -7,6 +7,11 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ResolvableProfile;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
@@ -29,12 +34,19 @@ final class WorldEntities {
             ChunkPos pos = entity.chunkPosition();
             if (!recorded.test(pos.toLong())) continue;
             Entity saved = entity;
-            if (entity instanceof Player) {
+            if (entity instanceof Player player) {
                 if (!options.playerMarkers()) continue;
                 var stand = EntityType.ARMOR_STAND.create(level, EntitySpawnReason.LOAD);
                 if (stand == null) continue;
                 stand.setPos(entity.getX(), entity.getY(), entity.getZ());
                 stand.setYRot(entity.getYRot());
+                var head = new ItemStack(Items.PLAYER_HEAD);
+                head.set(DataComponents.PROFILE, ResolvableProfile.createResolved(player.getGameProfile()));
+                stand.setItemSlot(EquipmentSlot.HEAD, head);
+                for (var slot : new EquipmentSlot[]{EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND,
+                        EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+                    stand.setItemSlot(slot, player.getItemBySlot(slot).copy());
+                }
                 stand.setUUID(entity.getUUID());
                 stand.setCustomName(entity.getDisplayName());
                 stand.setCustomNameVisible(true);
