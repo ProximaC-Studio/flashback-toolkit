@@ -76,16 +76,18 @@ public abstract class AudioKeyframeMixin implements AudioClipAccess {
             return;
         }
         float sourceDuration = audioBuffer.durationInSeconds();
-        float end = toolkit$settings.end(sourceDuration);
-        toolkit$slider("Source start (s)", toolkit$settings.sourceStart(), 0, end,
-                AudioClipSettings::withStart, update);
-        toolkit$slider("Source end (s)", end, Math.min(toolkit$settings.sourceStart(), sourceDuration),
-                sourceDuration, (settings, value) -> settings.withEnd(value >= sourceDuration ? 0 : value), update);
         float clipDuration = toolkit$settings.duration(sourceDuration);
         toolkit$slider("Fade in (s)", toolkit$settings.fadeIn(), 0, Math.max(0.01f, clipDuration),
                 AudioClipSettings::withFadeIn, update);
         toolkit$slider("Fade out (s)", toolkit$settings.fadeOut(), 0, Math.max(0.01f, clipDuration),
                 AudioClipSettings::withFadeOut, update);
+        if (ImGui.collapsingHeader("Advanced")) {
+            float end = toolkit$settings.end(sourceDuration);
+            toolkit$slider("Source start (s)", toolkit$settings.sourceStart(), 0, end,
+                    AudioClipSettings::withStart, update);
+            toolkit$slider("Source end (s)", end, Math.min(toolkit$settings.sourceStart(), sourceDuration),
+                    sourceDuration, (settings, value) -> settings.withEnd(value >= sourceDuration ? 0 : value), update);
+        }
     }
 
     @Inject(method = "drawOnTimeline", at = @At("HEAD"), cancellable = true)
