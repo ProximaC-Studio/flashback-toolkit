@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "flashback_toolkit",
+  "version": "${version}",
+  "name": "Flashback Toolkit",
+  "description": "Unofficial Flashback tools for audio editing, replay cuts and video export.",
+  "authors": ["ProximaC Studio"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["studio.proximac.flashbacktoolkit.ToolkitClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "26.4",
+    "java": ">=25",
+    "fabric-api": ">=0.169.2",
+    "flashback": "0.50.1"
+  }
+}
