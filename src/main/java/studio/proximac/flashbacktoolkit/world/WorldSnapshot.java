@@ -17,7 +17,6 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
-import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.chunk.storage.SerializableChunkData;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
@@ -38,7 +37,7 @@ final class WorldSnapshot {
 
     private WorldSnapshot() {}
 
-    static Snapshot capture(ReplayServer replay, ResourceKey<Level> dimension, String name, WorldTerrain terrain) throws ReflectiveOperationException {
+    static Snapshot capture(ReplayServer replay, ResourceKey<Level> dimension, String name, WorldTerrain terrain, WorldRuleValues rules, Difficulty difficulty) throws ReflectiveOperationException {
         if (Flashback.getReplayServer() != replay || !replay.replayPaused || Flashback.isExporting()) {
             throw new IllegalStateException("Pause the replay and stop any video export first.");
         }
@@ -91,8 +90,8 @@ final class WorldSnapshot {
 
         var registry = replay.registryAccess();
         var config = WorldDataConfiguration.DEFAULT;
-        var settings = new LevelSettings(name, GameType.CREATIVE, false, Difficulty.PEACEFUL, true,
-                new GameRules(config.enabledFeatures()), config);
+        var settings = new LevelSettings(name, GameType.CREATIVE, false, difficulty, true,
+                WorldRuleWriter.create(config.enabledFeatures(), rules), config);
         var options = new WorldOptions(0L, true, false);
         var selectedDimensions = terrain.dimensions(registry, dimensions);
         var worldGen = WorldGenSettings.encode(registry.createSerializationContext(NbtOps.INSTANCE), options, selectedDimensions)

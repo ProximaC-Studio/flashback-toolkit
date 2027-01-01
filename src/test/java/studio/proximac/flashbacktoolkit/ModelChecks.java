@@ -3,10 +3,19 @@ package studio.proximac.flashbacktoolkit;
 import studio.proximac.flashbacktoolkit.audio.AudioClipSettings;
 import studio.proximac.flashbacktoolkit.audio.AudioTrim;
 import studio.proximac.flashbacktoolkit.framing.FrameGeometry;
+import studio.proximac.flashbacktoolkit.world.WorldRuleValues;
 
 public final class ModelChecks {
     public static void main(String[] args) {
         CutChecks.run();
+        var preserve = WorldRuleValues.PRESERVE_MAP;
+        if (preserve.randomTickSpeed() != 0 || preserve.advanceTime() || preserve.spawnMobs()) {
+            throw new AssertionError("Preserve map rules");
+        }
+        var bounded = new WorldRuleValues(-10, true, true, true, true, 5000, false);
+        if (bounded.randomTickSpeed() != 0 || bounded.fireSpreadRadius() != 1000) {
+            throw new AssertionError("Game rule limits");
+        }
         var clip = new AudioClipSettings(0.8f, 2, 8, 2, 1);
         near(clip.duration(10), 6);
         near(clip.gain(0, 10), 0);

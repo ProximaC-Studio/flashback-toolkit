@@ -56,6 +56,7 @@ public final class WorldConverter {
             ImGui.textUnformatted("Nether and End change terrain generation only.");
             ImGui.textUnformatted("Sky and dimension behavior remain overworld.");
             ImGui.textUnformatted("A new world is written to the Minecraft saves folder.");
+            WorldRuleEditor.render();
             var replay = Flashback.getReplayServer();
             boolean ready = replay != null && replay.replayPaused && !Flashback.isExporting() && !busy;
             if (!ready && !busy) ImGui.textUnformatted("Pause the replay before exporting.");
@@ -82,6 +83,8 @@ public final class WorldConverter {
         }
         var dimension = minecraft.level.dimension();
         var selectedTerrain = terrain;
+        var selectedRules = WorldRuleEditor.values();
+        var selectedDifficulty = WorldRuleEditor.difficulty();
         var gameDirectory = minecraft.gameDirectory.toPath();
         String name = "Flashback-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"));
         busy = true;
@@ -89,7 +92,7 @@ public final class WorldConverter {
         try {
             replay.executeIfPossible(() -> {
                 try {
-                    var snapshot = WorldSnapshot.capture(replay, dimension, name, selectedTerrain);
+                    var snapshot = WorldSnapshot.capture(replay, dimension, name, selectedTerrain, selectedRules, selectedDifficulty);
                     status = "Writing " + snapshot.chunks().size() + " chunks...";
                     CompletableFuture.runAsync(() -> {
                         try {
