@@ -1,12 +1,12 @@
 # Flashback Toolkit
 
-An unofficial, client-side Fabric addon for [Flashback](https://github.com/Moulberry/Flashback) that adds audio editing, batch export and framing guides to the replay editor.
+An unofficial, client-side Fabric addon for [Flashback](https://github.com/Moulberry/Flashback) that adds audio editing, replay cuts, batch export and framing guides to the replay editor.
 
-**Initial release:** This version targets Minecraft 1.21.11 and Flashback 0.39.10. The project builds and its standalone model checks pass. In-game playback, export and compatibility still need hands-on verification. Keep a backup of important replay projects.
+**Version 0.2.0:** This version targets Minecraft 1.21.11 and Flashback 0.39.10. The project builds and its standalone model checks pass. In-game playback, export and compatibility still need hands-on verification. Keep a backup of important replay projects.
 
 ## Installation
 
-The development build requires Java 21, Fabric Loader 0.19.5 or later, Fabric API for Minecraft 1.21.11, and Flashback 0.39.10. Build the project as described below, then place the Toolkit JAR from `build/libs/` in the Minecraft `mods` directory alongside those dependencies. Choose the JAR without `-sources` in its name.
+The mod requires Java 21, Fabric Loader 0.19.5 or later, Fabric API for Minecraft 1.21.11, and Flashback 0.39.10. Download the release JAR from [GitHub Releases](https://github.com/ProximaC-Studio/flashback-toolkit/releases), or build it as described below. Place the Toolkit JAR from `build/libs/` in the Minecraft `mods` directory alongside those dependencies. Choose the JAR without `-sources` in its name.
 
 ## Features
 
@@ -40,7 +40,7 @@ The overlay is a preview aid. Set the output dimensions in the batch export wind
 
 ### Replay cuts (experimental)
 
-Open **Replay cuts...** to mark ranges to omit. The original recording and keyframes remain unchanged. Playback can skip marked ranges, and exports retain the remaining segments in one video. See [Replay cuts](docs/REPLAY_CUTS.md) for the workflow and current limitations.
+Open **Replay cuts...** to mark ranges to omit. The original recording and keyframes remain unchanged. Playback and exports skip marked ranges. Choose hard cuts, crossfades or smooth movement for each cut. See [Replay cuts](docs/REPLAY_CUTS.md) for the workflow and current limitations.
 
 ## Build and development
 

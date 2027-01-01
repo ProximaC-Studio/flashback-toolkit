@@ -1,36 +1,13 @@
 # Changelog
 
-## 0.2.0-alpha.7 — Unreleased
+## 0.2.0
 
-- Add smooth movement as a cut transition for the camera and matching loaded entities.
-- Interpolate rendered poses with adjustable duration in playback and export.
+- Add non-destructive replay cuts with timeline handles, selection, deletion and undo/redo.
+- Add hard cuts, adjustable crossfades and smooth camera and entity movement.
+- Apply cuts to playback and single-video export. Existing video-only cuts migrate to crossfades.
+- Improve cut panel layout and save cuts per scene.
 
-## 0.2.0-alpha.6 — Unreleased
-
-- Replace video-only cuts with adjustable crossfades in playback and export.
-- Blend the last outgoing image into incoming frames without moving entities.
-
-## 0.2.0-alpha.5 — Unreleased
-
-- Add per-cut hard and video-only modes. Video-only cuts leave replay playback continuous.
-
-## 0.2.0-alpha.4 — Unreleased
-
-- Compact cut rows and use a small delete button. Fit and clip labels to prevent overlap in narrow panels. Hover a row for precise times and duration.
-
-## 0.2.0-alpha.3 — Unreleased
-
-- Redesign the cuts panel with a scrollable selection list, time ranges, durations and inline deletion.
-
-## 0.2.0-alpha.2 — Unreleased
-
-- Add cuts around the playhead in one click and resize their timeline handles.
-
-## 0.2.0-alpha.1
-
-- Add experimental non-destructive replay cuts, preview skipping and single-video export filtering.
-- Save cut ranges per scene and provide cut undo/redo controls.
-- In-game synchronization and export testing remain pending.
+Replay cuts and transitions remain experimental. In-game visual and export verification is pending. Test short exports before using important projects.
 
 ## 0.1.0
 
