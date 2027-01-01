@@ -15,12 +15,12 @@ Click a cut's strip or its row in **Replay cuts...** to select it. Each compact 
 
 Select a cut and choose its mode under **Selected cut mode**.
 
-- **Hard cut** skips the range during replay playback and export. The player and camera can jump to their positions after the cut.
-- **Video only** keeps replay playback continuous and removes the range only from the exported video. The exported video still jumps between the retained frames.
+- **Hard cut** skips the range and jumps directly to the next retained frame.
+- **Crossfade** skips the range and dissolves from the last outgoing image into the moving incoming frames. Set **Fade duration (s)** from 0.1 to 2 seconds. The default is 0.5 seconds.
 
-Hard cuts use blue timeline strips and video-only cuts use green strips. Existing cuts default to hard cuts.
+Hard cuts use blue timeline strips and crossfades use green strips. Existing video-only cuts migrate to crossfades. The dissolve blends images, so moving subjects can briefly appear doubled. It does not change entity positions or add time to the export.
 
-**Skip hard cuts during playback** makes a playing replay jump over hard-cut ranges. Paused seeking still lets you inspect the original footage. The toggle affects preview only.
+**Skip cuts during playback** makes a playing replay jump over marked ranges and previews crossfades. Paused seeking still lets you inspect the original footage. The toggle affects preview only.
 
 Flashback's normal export and Toolkit's batch queue omit the marked ranges and write the remaining frames into one video. The export's existing start/end selection still applies. An entirely removed export range is rejected.
 

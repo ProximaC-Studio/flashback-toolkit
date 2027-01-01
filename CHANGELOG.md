@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0-alpha.6 — Unreleased
+
+- Replace video-only cuts with adjustable crossfades in playback and export.
+- Blend the last outgoing image into incoming frames without moving entities.
+
 ## 0.2.0-alpha.5 — Unreleased
 
 - Add per-cut hard and video-only modes. Video-only cuts leave replay playback continuous.
