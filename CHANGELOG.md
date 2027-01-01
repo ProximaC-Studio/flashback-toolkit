@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0-alpha.2
+
+- Fix full-recording scans stopping on Flashback’s intermediate seek ticks.
+
 ## 0.4.0-alpha.1 (unreleased)
 
 - Scan the selected dimension across the recording, retaining received chunks and block updates.

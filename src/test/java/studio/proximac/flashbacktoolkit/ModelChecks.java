@@ -4,10 +4,15 @@ import studio.proximac.flashbacktoolkit.audio.AudioClipSettings;
 import studio.proximac.flashbacktoolkit.audio.AudioTrim;
 import studio.proximac.flashbacktoolkit.framing.FrameGeometry;
 import studio.proximac.flashbacktoolkit.world.WorldRuleValues;
+import studio.proximac.flashbacktoolkit.world.ScanSeek;
 
 public final class ModelChecks {
     public static void main(String[] args) {
         CutChecks.run();
+        if (ScanSeek.atTarget(4, 4, 20) || ScanSeek.atTarget(19, 20, 20)
+                || ScanSeek.atTarget(20, 19, 20) || !ScanSeek.atTarget(20, 20, 20)) {
+            throw new AssertionError("Replay scan must wait for the requested seek to finish");
+        }
         var preserve = WorldRuleValues.PRESERVE_MAP;
         if (preserve.randomTickSpeed() != 0 || preserve.advanceTime() || preserve.spawnMobs()) {
             throw new AssertionError("Preserve map rules");

@@ -44,6 +44,7 @@ public final class WorldScan {
     private ServerLevel dirtyLevel;
     private Phase phase;
     private int requested;
+    private int lastCompleted;
     private CompletableFuture<Void> writing = CompletableFuture.completedFuture(null);
     private volatile boolean cancelled;
     private volatile boolean finishing;
@@ -153,9 +154,11 @@ public final class WorldScan {
                 return;
             }
             if (replay.jumpToTick() >= 0) return;
-            if (replay.getReplayTick() != scan.requested)
-                throw new IllegalStateException("The playhead moved during the scan.");
-            if (currentTick != scan.requested) return;
+            // Flashback advances targetTick one tick at a time during a seek.
+            // These intermediate values are part of our own requested seek.
+            if (scan.phase == Phase.SCAN && (currentTick < scan.lastCompleted || currentTick > scan.requested))
+                throw new IllegalStateException("The playhead moved outside the scan range.");
+            if (!ScanSeek.atTarget(currentTick, replay.getReplayTick(), scan.requested)) return;
             if (scan.phase == Phase.FORWARD) {
                 scan.phase = Phase.REWIND;
                 scan.requested = 0;
@@ -177,6 +180,7 @@ public final class WorldScan {
                 });
             }
             if (scan.phase == Phase.REWIND) scan.phase = Phase.SCAN;
+            scan.lastCompleted = currentTick;
             scan.lastProgress = System.nanoTime();
             status = "Scanning tick " + currentTick + " / " + scan.total + " · " + scan.recorded.size() + " chunks";
             if (currentTick >= scan.total) {
