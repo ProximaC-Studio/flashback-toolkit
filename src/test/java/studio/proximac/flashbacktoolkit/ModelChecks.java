@@ -6,6 +6,7 @@ import studio.proximac.flashbacktoolkit.framing.FrameGeometry;
 
 public final class ModelChecks {
     public static void main(String[] args) {
+        CutChecks.run();
         var clip = new AudioClipSettings(0.8f, 2, 8, 2, 1);
         near(clip.duration(10), 6);
         near(clip.gain(0, 10), 0);

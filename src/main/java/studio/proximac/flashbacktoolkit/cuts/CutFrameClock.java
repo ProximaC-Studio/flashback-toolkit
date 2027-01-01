@@ -13,9 +13,9 @@ public final class CutFrameClock {
     public static List<Mapped> map(List<Frame> frames, List<CutRange> cuts, int startTick, double fps) {
         var result = new ArrayList<Mapped>();
         double offset = 0;
-        double previousServer = Double.NaN, previousClient = 0;
+        double previousClient = 0;
         boolean skipped = false;
-        int cutIndex = 0;
+        int cutIndex = 0, previousCutIndex = 0;
         for (int i = 0; i < frames.size(); i++) {
             Frame frame = frames.get(i);
             double sourceTick = startTick + frame.serverTick();
@@ -23,8 +23,7 @@ public final class CutFrameClock {
             boolean removed = cutIndex < cuts.size() && cuts.get(cutIndex).contains(sourceTick);
             if (removed) { skipped = true; continue; }
 
-            boolean jump = skipped || (!Double.isNaN(previousServer)
-                    && CutRanges.crossesCut(cuts, previousServer, sourceTick));
+            boolean jump = skipped || cutIndex > previousCutIndex;
             double client = frame.clientTick() - offset;
             if (result.isEmpty()) {
                 offset = frame.clientTick();
@@ -43,7 +42,7 @@ public final class CutFrameClock {
                 offset = frame.clientTick() - client;
             }
             result.add(new Mapped(i, client));
-            previousServer = sourceTick;
+            previousCutIndex = cutIndex;
             previousClient = client;
             skipped = false;
         }

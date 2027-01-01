@@ -1,0 +1,35 @@
+package studio.proximac.flashbacktoolkit;
+
+import studio.proximac.flashbacktoolkit.cuts.CutFrameClock;
+import studio.proximac.flashbacktoolkit.cuts.CutRange;
+import studio.proximac.flashbacktoolkit.cuts.CutRanges;
+
+import java.util.List;
+
+public final class CutChecks {
+    public static void run() {
+        var cuts = CutRanges.normalize(List.of(new CutRange(8, 12), new CutRange(4, 8),
+                new CutRange(-5, 2), new CutRange(15, 14), new CutRange(18, 30)), 20);
+        if (!cuts.equals(List.of(new CutRange(0, 2), new CutRange(4, 12), new CutRange(18, 20)))) {
+            throw new AssertionError("Cut normalization: " + cuts);
+        }
+        if (CutRanges.nextRetained(cuts, 4) != 12 || CutRanges.nextRetained(cuts, 12) != 12) {
+            throw new AssertionError("Half-open cut boundaries");
+        }
+        var frames = java.util.stream.IntStream.range(0, 16)
+                .mapToObj(i -> new CutFrameClock.Frame(i, i, false)).toList();
+        var mapped = CutFrameClock.map(frames, cuts, 0, 20);
+        if (mapped.size() != 6 || mapped.getFirst().sourceIndex() != 2
+                || mapped.get(2).sourceIndex() != 12 || mapped.get(2).clientTick() != 2
+                || mapped.getLast().clientTick() != 5) throw new AssertionError("Frame mapping: " + mapped);
+        var sparse = List.of(new CutFrameClock.Frame(0, 0, false),
+                new CutFrameClock.Frame(10, 10, false), new CutFrameClock.Frame(11, 11, false));
+        var skipped = CutFrameClock.map(sparse, List.of(new CutRange(3, 5)), 0, 20);
+        if (skipped.get(1).clientTick() != 1 || skipped.get(2).clientTick() != 2) {
+            throw new AssertionError("Cut between sampled frames: " + skipped);
+        }
+        if (!CutFrameClock.map(frames, List.of(new CutRange(0, 20)), 0, 20).isEmpty()) {
+            throw new AssertionError("Entirely removed export");
+        }
+    }
+}
