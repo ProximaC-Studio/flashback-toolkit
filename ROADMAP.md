@@ -27,7 +27,8 @@
 - Implemented: shared quick formats and named presets in the native export window.
 - Implemented: background FFmpeg loading and incremental client-thread codec cache warmup after replay load.
 - Planned: validate batch output and preset restoration in game.
-- Verify in game: measure first-export-menu delay with and without warmup, and check native preset application and restoration.
+- User reported successful in-game checks of export-menu responsiveness, quick formats, custom preset saving and restoration, batch export and a short vertical export.
+- First-export-menu improvement has not been timed in a controlled comparison.
 - Planned: evaluate further export options against Flashback Extras and user feedback.
 
 ## Future ideas — Research and planning only
