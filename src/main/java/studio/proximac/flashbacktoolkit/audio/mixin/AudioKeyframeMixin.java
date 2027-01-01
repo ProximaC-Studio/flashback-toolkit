@@ -63,11 +63,24 @@ public abstract class AudioKeyframeMixin implements AudioClipAccess {
 
     @Inject(method = "renderEditKeyframe", at = @At("HEAD"))
     private void toolkit$edit(Consumer<Consumer<Keyframe>> update, CallbackInfo ci) {
-        toolkit$field("Volume", toolkit$settings.volume(), 0, 2, AudioClipSettings::withVolume, update);
-        toolkit$field("Source start (s)", toolkit$settings.sourceStart(), 0, 86400, AudioClipSettings::withStart, update);
-        toolkit$field("Source end (s, 0 = full)", toolkit$settings.sourceEnd(), 0, 86400, AudioClipSettings::withEnd, update);
-        toolkit$field("Fade in (s)", toolkit$settings.fadeIn(), 0, 3600, AudioClipSettings::withFadeIn, update);
-        toolkit$field("Fade out (s)", toolkit$settings.fadeOut(), 0, 3600, AudioClipSettings::withFadeOut, update);
+        toolkit$slider("Volume", toolkit$settings.volume(), 0, 2, AudioClipSettings::withVolume, update);
+        ensureAudioBufferLoaded();
+        if (audioBuffer == null || audioBuffer == FlashbackAudioBuffer.EMPTY
+                || audioBuffer.durationInSeconds() <= 0) {
+            ImGui.textDisabled("Audio source unavailable");
+            return;
+        }
+        float sourceDuration = audioBuffer.durationInSeconds();
+        float end = toolkit$settings.end(sourceDuration);
+        toolkit$slider("Source start (s)", toolkit$settings.sourceStart(), 0, end,
+                AudioClipSettings::withStart, update);
+        toolkit$slider("Source end (s)", end, Math.min(toolkit$settings.sourceStart(), sourceDuration),
+                sourceDuration, (settings, value) -> settings.withEnd(value >= sourceDuration ? 0 : value), update);
+        float clipDuration = toolkit$settings.duration(sourceDuration);
+        toolkit$slider("Fade in (s)", toolkit$settings.fadeIn(), 0, Math.max(0.01f, clipDuration),
+                AudioClipSettings::withFadeIn, update);
+        toolkit$slider("Fade out (s)", toolkit$settings.fadeOut(), 0, Math.max(0.01f, clipDuration),
+                AudioClipSettings::withFadeOut, update);
     }
 
     @Inject(method = "drawOnTimeline", at = @At("HEAD"), cancellable = true)
@@ -99,10 +112,10 @@ public abstract class AudioKeyframeMixin implements AudioClipAccess {
     }
 
     @Unique
-    private void toolkit$field(String label, float value, float min, float max, BiFunction<AudioClipSettings, Float, AudioClipSettings> edit,
+    private void toolkit$slider(String label, float value, float min, float max, BiFunction<AudioClipSettings, Float, AudioClipSettings> edit,
                        Consumer<Consumer<Keyframe>> update) {
         float[] input = {value};
-        if (ImGui.dragFloat(label, input, 0.05f, min, max, "%.2f")) {
+        if (ImGui.sliderFloat(label, input, min, max, "%.2f")) {
             float next = input[0];
             update.accept(keyframe -> {
                 AudioClipAccess access = (AudioClipAccess) keyframe;
