@@ -19,7 +19,11 @@ dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-    implementation "maven.modrinth:4das1Fjq:${project.flashback_version}"
+    if (project.hasProperty('flashbackJar')) {
+        implementation files(project.property('flashbackJar'))
+    } else {
+        implementation "maven.modrinth:4das1Fjq:${project.flashback_version}"
+    }
 }
 
 java {
