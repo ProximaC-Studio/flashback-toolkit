@@ -58,8 +58,22 @@ final class WorldRuleEditor {
             if (ImGui.inputInt("Fire spread radius", fire)) changed = true;
             ImGui.textDisabled("Fire radius 0 disables spread, -1 is unlimited.");
             if (ImGui.checkbox("Keep inventory", inventory)) { inventory = !inventory; changed = true; }
+            boolean fireDamage = values.fireDamage(), fallDamage = values.fallDamage();
+            boolean water = values.waterSourceConversion(), tnt = values.tntExplodes();
+            boolean monsters = values.spawnMonsters(), phantoms = values.spawnPhantoms(), raids = values.raids();
+            ImInt radius = new ImInt(values.respawnRadius()), snow = new ImInt(values.snowAccumulationHeight());
+            if (ImGui.checkbox("Fire damage", fireDamage)) { fireDamage = !fireDamage; changed = true; }
+            if (ImGui.checkbox("Fall damage", fallDamage)) { fallDamage = !fallDamage; changed = true; }
+            if (ImGui.checkbox("Water source conversion", water)) { water = !water; changed = true; }
+            if (ImGui.checkbox("TNT explodes", tnt)) { tnt = !tnt; changed = true; }
+            if (ImGui.checkbox("Spawn monsters", monsters)) { monsters = !monsters; changed = true; }
+            if (ImGui.checkbox("Spawn phantoms", phantoms)) { phantoms = !phantoms; changed = true; }
+            if (ImGui.checkbox("Raids", raids)) { raids = !raids; changed = true; }
+            if (ImGui.inputInt("Respawn radius", radius)) changed = true;
+            if (ImGui.inputInt("Snow accumulation height", snow)) changed = true;
             if (changed) {
-                values = new WorldRuleValues(ticks.get(), time, weather, mobs, griefing, fire.get(), inventory);
+                values = new WorldRuleValues(ticks.get(), time, weather, mobs, griefing, fire.get(), inventory,
+                        fireDamage, fallDamage, water, tnt, monsters, phantoms, raids, radius.get(), snow.get());
                 preset = Preset.CUSTOM;
             }
             ImGui.treePop();
