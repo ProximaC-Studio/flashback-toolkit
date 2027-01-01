@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import studio.proximac.flashbacktoolkit.cuts.PreviewCrossfade;
 import studio.proximac.flashbacktoolkit.cuts.CutPreview;
+import studio.proximac.flashbacktoolkit.batch.ExportWarmup;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -16,6 +17,9 @@ public final class ToolkitClient implements ClientModInitializer {
     public void onInitializeClient() {
         LOGGER.info("Flashback Toolkit initialized");
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> PreviewCrossfade.close());
-        ClientTickEvents.END_CLIENT_TICK.register(client -> CutPreview.tick());
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            CutPreview.tick();
+            ExportWarmup.tick();
+        });
     }
 }
