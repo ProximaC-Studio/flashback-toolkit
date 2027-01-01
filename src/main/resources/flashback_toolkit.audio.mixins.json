@@ -2,6 +2,14 @@
   "required": true,
   "package": "studio.proximac.flashbacktoolkit.audio.mixin",
   "compatibilityLevel": "JAVA_25",
-  "client": ["AudioManagerAccessor", "PlayingAudioAccessor", "AudioKeyframeMixin", "AudioAdapterMixin"],
-  "injectors": { "defaultRequire": 1 }
+  "client": [
+    "AudioManagerAccessor",
+    "PlayingAudioAccessor",
+    "AudioKeyframeMixin",
+    "AudioAdapterMixin",
+    "AudioChangeMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }

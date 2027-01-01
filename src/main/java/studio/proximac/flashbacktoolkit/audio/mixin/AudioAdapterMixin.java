@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
 import com.moulberry.flashback.keyframe.impl.AudioKeyframe;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -39,15 +40,16 @@ public class AudioAdapterMixin {
             JsonObject obj = json.getAsJsonObject().getAsJsonObject("toolkit_audio");
             if (obj != null) {
                 ((AudioClipAccess) cir.getReturnValue()).toolkit$setSettings(new AudioClipSettings(
-                        value(obj, "volume", 1), value(obj, "start", 0), value(obj, "end", 0),
-                        value(obj, "fadeIn", 0), value(obj, "fadeOut", 0)));
+                        toolkit$value(obj, "volume", 1), toolkit$value(obj, "start", 0), toolkit$value(obj, "end", 0),
+                        toolkit$value(obj, "fadeIn", 0), toolkit$value(obj, "fadeOut", 0)));
             }
         } catch (RuntimeException ignored) {
             // Keep the original clip playable if addon data is malformed.
         }
     }
 
-    private static float value(JsonObject obj, String key, float fallback) {
+    @Unique
+    private static float toolkit$value(JsonObject obj, String key, float fallback) {
         return obj.has(key) ? obj.get(key).getAsFloat() : fallback;
     }
 }

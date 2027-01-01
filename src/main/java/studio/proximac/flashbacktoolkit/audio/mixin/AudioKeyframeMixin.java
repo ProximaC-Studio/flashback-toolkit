@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import studio.proximac.flashbacktoolkit.audio.AudioClipAccess;
 import studio.proximac.flashbacktoolkit.audio.AudioClipSettings;
-import studio.proximac.flashbacktoolkit.audio.ToolkitAudioChange;
+import studio.proximac.flashbacktoolkit.audio.AudioChangeAccess;
 
 import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
@@ -48,8 +48,9 @@ public abstract class AudioKeyframeMixin implements AudioClipAccess {
             cir.setReturnValue(null);
             return;
         }
-        cir.setReturnValue(new ToolkitAudioChange(audioBuffer, tick, toolkit$settings.sourceStart() + elapsed,
-                toolkit$settings.gain(elapsed, duration)));
+        var change = new KeyframeChangePlayAudio(audioBuffer, tick, toolkit$settings.sourceStart() + elapsed);
+        ((AudioChangeAccess) change).toolkit$setGain(toolkit$settings.gain(elapsed, duration));
+        cir.setReturnValue(change);
     }
 
     @Inject(method = "getCustomWidthInTicks", at = @At("HEAD"), cancellable = true)
@@ -62,11 +63,11 @@ public abstract class AudioKeyframeMixin implements AudioClipAccess {
 
     @Inject(method = "renderEditKeyframe", at = @At("HEAD"))
     private void toolkit$edit(Consumer<Consumer<Keyframe>> update, CallbackInfo ci) {
-        field("Volume", toolkit$settings.volume(), 0, 2, AudioClipSettings::withVolume, update);
-        field("Source start (s)", toolkit$settings.sourceStart(), 0, 86400, AudioClipSettings::withStart, update);
-        field("Source end (s, 0 = full)", toolkit$settings.sourceEnd(), 0, 86400, AudioClipSettings::withEnd, update);
-        field("Fade in (s)", toolkit$settings.fadeIn(), 0, 3600, AudioClipSettings::withFadeIn, update);
-        field("Fade out (s)", toolkit$settings.fadeOut(), 0, 3600, AudioClipSettings::withFadeOut, update);
+        toolkit$field("Volume", toolkit$settings.volume(), 0, 2, AudioClipSettings::withVolume, update);
+        toolkit$field("Source start (s)", toolkit$settings.sourceStart(), 0, 86400, AudioClipSettings::withStart, update);
+        toolkit$field("Source end (s, 0 = full)", toolkit$settings.sourceEnd(), 0, 86400, AudioClipSettings::withEnd, update);
+        toolkit$field("Fade in (s)", toolkit$settings.fadeIn(), 0, 3600, AudioClipSettings::withFadeIn, update);
+        toolkit$field("Fade out (s)", toolkit$settings.fadeOut(), 0, 3600, AudioClipSettings::withFadeOut, update);
     }
 
     @Inject(method = "drawOnTimeline", at = @At("HEAD"), cancellable = true)
@@ -98,7 +99,7 @@ public abstract class AudioKeyframeMixin implements AudioClipAccess {
     }
 
     @Unique
-    private void field(String label, float value, float min, float max, BiFunction<AudioClipSettings, Float, AudioClipSettings> edit,
+    private void toolkit$field(String label, float value, float min, float max, BiFunction<AudioClipSettings, Float, AudioClipSettings> edit,
                        Consumer<Consumer<Keyframe>> update) {
         float[] input = {value};
         if (ImGui.dragFloat(label, input, 0.05f, min, max, "%.2f")) {
