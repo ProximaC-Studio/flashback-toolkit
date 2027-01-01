@@ -1,6 +1,10 @@
 # Changelog
 
-## 0.2.0-alpha.1 — Unreleased
+## 0.2.0-alpha.2 — Unreleased
+
+- Add cuts around the playhead in one click and resize their timeline handles.
+
+## 0.2.0-alpha.1
 
 - Add experimental non-destructive replay cuts, preview skipping and single-video export filtering.
 - Save cut ranges per scene and provide cut undo/redo controls.

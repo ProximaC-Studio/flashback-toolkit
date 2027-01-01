@@ -16,6 +16,18 @@ public final class CutChecks {
         if (CutRanges.nextRetained(cuts, 4) != 12 || CutRanges.nextRetained(cuts, 12) != 12) {
             throw new AssertionError("Half-open cut boundaries");
         }
+        var existing = List.of(new CutRange(40, 60), new CutRange(100, 120));
+        if (!new CutRange(10, 30).equals(CutRanges.aroundPlayhead(existing, 20, 200, 10))
+                || !new CutRange(0, 20).equals(CutRanges.aroundPlayhead(existing, 0, 200, 20))
+                || !new CutRange(40, 60).equals(CutRanges.aroundPlayhead(existing, 50, 200, 20))
+                || !new CutRange(61, 99).equals(CutRanges.aroundPlayhead(existing, 80, 200, 20))) {
+            throw new AssertionError("Playhead cut placement");
+        }
+        if (!new CutRange(61, 120).equals(CutRanges.resize(existing, existing.getLast(), true, 0, 200))
+                || !new CutRange(100, 101).equals(CutRanges.resize(existing, existing.getLast(), false, 0, 200))
+                || !new CutRange(40, 99).equals(CutRanges.resize(existing, existing.getFirst(), false, 200, 200))) {
+            throw new AssertionError("Cut handle limits");
+        }
         var frames = java.util.stream.IntStream.range(0, 16)
                 .mapToObj(i -> new CutFrameClock.Frame(i, i, false)).toList();
         var mapped = CutFrameClock.map(frames, cuts, 0, 20);

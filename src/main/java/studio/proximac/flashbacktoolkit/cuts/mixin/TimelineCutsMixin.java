@@ -21,7 +21,7 @@ public abstract class TimelineCutsMixin {
     @Shadow private static EditorScene editorScene;
     @Shadow private static EditorState editorState;
     @Shadow private static float x, y, width;
-    @Shadow private static int middleX, middleY;
+    @Shadow private static int middleX, middleY, timestampHeight;
     @Shadow private static int replayTickToTimelineX(int tick) { throw new AssertionError(); }
     @Shadow private static int timelineDeltaToReplayTickDelta(float delta) { throw new AssertionError(); }
     @Shadow private static void upgradeToSceneWrite() { throw new AssertionError(); }
@@ -47,6 +47,10 @@ public abstract class TimelineCutsMixin {
             var shown = CutTimeline.display(editorScene, cut);
             float left = x + replayTickToTimelineX(shown.start());
             float right = x + replayTickToTimelineX(shown.end());
+            float a = Math.max(minX, left), b = Math.min(maxX, right);
+            if (b > a) draw.addRectFilled(a, y + timestampHeight, b, top,
+                    studio.proximac.flashbacktoolkit.cuts.CutEditor.isSelected(editorScene, cut)
+                            ? 0x44538DFF : 0x303B4DDF);
             CutTimeline.draw(draw, editorScene, cut, left, right, top, bottom, minX, maxX);
         }
     }
