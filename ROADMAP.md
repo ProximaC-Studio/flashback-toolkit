@@ -29,4 +29,4 @@
 
 ## Release checks
 
-Before a public release, run a client with Flashback 0.50.1 and verify that the mixins apply. Test audio preview and export, project persistence, split undo/redo, batch destinations, and framing settings. Record the tested Minecraft, Fabric and Flashback versions with the release.
+Before a public release, run a client with Flashback 0.39.10 and verify that the mixins apply. Test audio preview and export, project persistence, split undo/redo, batch destinations, and framing settings. Record the tested Minecraft, Fabric and Flashback versions with the release.

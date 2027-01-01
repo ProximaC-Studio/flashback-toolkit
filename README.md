@@ -2,11 +2,11 @@
 
 An unofficial, client-side Fabric addon for [Flashback](https://github.com/Moulberry/Flashback) that adds audio editing, batch export and framing guides to the replay editor.
 
-**Development preview:** The current version targets Minecraft 26.4 and Flashback 0.50.1. The project builds and its standalone model checks pass. In-game playback, export and compatibility still need hands-on verification. Keep a backup of important replay projects.
+**Development preview:** The current version targets Minecraft 1.21.11 and Flashback 0.39.10. The project builds and its standalone model checks pass. In-game playback, export and compatibility still need hands-on verification. Keep a backup of important replay projects.
 
 ## Installation
 
-The development build requires Java 25, Fabric Loader 0.20.1 or later, Fabric API for Minecraft 26.4, and Flashback 0.50.1. Build the project as described below, then place the Toolkit JAR from `build/libs/` in the Minecraft `mods` directory alongside those dependencies. Choose the JAR without `-sources` in its name.
+The development build requires Java 21, Fabric Loader 0.19.5 or later, Fabric API for Minecraft 1.21.11, and Flashback 0.39.10. Build the project as described below, then place the Toolkit JAR from `build/libs/` in the Minecraft `mods` directory alongside those dependencies. Choose the JAR without `-sources` in its name.
 
 ## Features
 
@@ -34,17 +34,17 @@ The overlay is a preview aid. Set the output dimensions in the batch export wind
 
 ## Build and development
 
-Install a Java 25 JDK and run
+Install JDK 25 for Gradle and a JDK 21 toolchain for compiling the mod. Minecraft itself runs on Java 21. Then run
 
 ```sh
 ./gradlew build
 ./gradlew runClient
 ```
 
-Gradle downloads Minecraft, Fabric and Flashback dependencies. To build using a local copy of the official Flashback 0.50.1 JAR, pass its absolute path.
+Gradle downloads Minecraft, Fabric and Flashback dependencies. To build using a local copy of the official Flashback 0.39.10 JAR, pass its absolute path.
 
 ```sh
-./gradlew build -PflashbackJar=/absolute/path/to/flashback-0.50.1.jar
+./gradlew build -PflashbackJar=/absolute/path/to/flashback-0.39.10.jar
 ```
 
 Run `./gradlew modelChecks` for the standalone audio and framing model checks. The build also runs these checks. They do not exercise Minecraft or the audio device. The client launch requires a graphical environment and downloads game assets.
