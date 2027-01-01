@@ -40,3 +40,10 @@ jar {
     from('THIRD_PARTY_NOTICES.md')
     from('licenses') { into 'licenses' }
 }
+
+tasks.register('modelChecks', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'studio.proximac.flashbacktoolkit.ModelChecks'
+}
+check.dependsOn modelChecks

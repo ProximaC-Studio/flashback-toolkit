@@ -10,7 +10,7 @@
   "entrypoints": {
     "client": ["studio.proximac.flashbacktoolkit.ToolkitClient"]
   },
-  "mixins": ["flashback_toolkit.mixins.json"],
+  "mixins": ["flashback_toolkit.mixins.json", "flashback_toolkit.audio.mixins.json"],
   "depends": {
     "fabricloader": ">=0.20.1",
     "minecraft": "26.4",
