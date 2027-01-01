@@ -70,7 +70,7 @@ public final class CutTimeline {
     }
 
     public static void draw(ImDrawList draw, EditorScene scene, CutRange cut, float left, float right,
-                            float top, float bottom, float minX, float maxX) {
+                            float hitTop, float top, float bottom, float minX, float maxX) {
         if (right < minX || left > maxX || right <= left) return;
         boolean selected = CutEditor.isSelected(scene, cut) || (drag != null && drag.scene == scene && drag.cut.equals(cut));
         float a = Math.max(minX, left), b = Math.min(maxX, right);
@@ -79,24 +79,26 @@ public final class CutTimeline {
         draw.addRectFilled(a, top, b, bottom, fill);
         draw.addLine(a, top, b, top, line, 2);
         draw.addLine(a, bottom, b, bottom, line, 2);
-        handle(draw, left, top, bottom, minX, maxX, line);
-        handle(draw, right, top, bottom, minX, maxX, line);
+        handle(draw, left, hitTop, top, bottom, minX, maxX, line);
+        handle(draw, right, hitTop, top, bottom, minX, maxX, line);
 
         float mx = ReplayUI.getIO().getMousePosX(), my = ReplayUI.getIO().getMousePosY();
         if (!ImGui.isWindowHovered() || (ImGui.isMouseDown(ImGuiMouseButton.Left)
                 && !ImGui.isMouseClicked(ImGuiMouseButton.Left)) || mx < minX || mx > maxX
-                || my < top - 3 || my > bottom + 3 || mx < a - 6 || mx > b + 6) return;
+                || my < hitTop || my > bottom + 3 || mx < a - 6 || mx > b + 6) return;
         float dl = left >= minX ? Math.abs(mx - left) : Float.MAX_VALUE;
         float dr = right <= maxX ? Math.abs(mx - right) : Float.MAX_VALUE;
         boolean edge = Math.min(dl, dr) <= 7;
+        if (!edge && my < top - 3) return;
         float distance = edge ? Math.min(dl, dr) : 1000;
         if (hit == null || distance < hit.distance) hit = new Hit(cut, dl <= dr, edge, distance);
         if (edge) ImGui.setMouseCursor(ImGuiMouseCursor.ResizeEW);
     }
 
-    private static void handle(ImDrawList draw, float x, float top, float bottom,
+    private static void handle(ImDrawList draw, float x, float hitTop, float top, float bottom,
                                float minX, float maxX, int colour) {
         if (x < minX || x > maxX) return;
+        draw.addLine(x, hitTop, x, bottom, colour, 1);
         draw.addRectFilled(Math.max(minX, x - 3), top - 2, Math.min(maxX, x + 3), bottom + 2, colour, 2);
         draw.addLine(x, top + 1, x, bottom - 1, 0xFF34343A, 1);
     }

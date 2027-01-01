@@ -51,7 +51,7 @@ public abstract class TimelineCutsMixin {
             if (b > a) draw.addRectFilled(a, y + timestampHeight, b, top,
                     studio.proximac.flashbacktoolkit.cuts.CutEditor.isSelected(editorScene, cut)
                             ? 0x44538DFF : 0x303B4DDF);
-            CutTimeline.draw(draw, editorScene, cut, left, right, top, bottom, minX, maxX);
+            CutTimeline.draw(draw, editorScene, cut, left, right, y + timestampHeight, top, bottom, minX, maxX);
         }
     }
 }
