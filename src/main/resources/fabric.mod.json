@@ -12,10 +12,10 @@
   },
   "mixins": ["flashback_toolkit.mixins.json", "flashback_toolkit.audio.mixins.json"],
   "depends": {
-    "fabricloader": ">=0.20.1",
-    "minecraft": "26.4",
-    "java": ">=25",
-    "fabric-api": ">=0.169.2",
-    "flashback": "0.50.1"
+    "fabricloader": ">=0.19.5",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": ">=0.141.6",
+    "flashback": "0.39.10"
   }
 }
