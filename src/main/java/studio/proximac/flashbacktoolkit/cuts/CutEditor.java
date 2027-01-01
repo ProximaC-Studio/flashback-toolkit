@@ -2,6 +2,7 @@ package studio.proximac.flashbacktoolkit.cuts;
 
 import com.moulberry.flashback.Flashback;
 import com.moulberry.flashback.editor.ui.ReplayUI;
+import com.moulberry.flashback.editor.ui.ImGuiHelper;
 import com.moulberry.flashback.state.EditorScene;
 import com.moulberry.flashback.state.EditorStateManager;
 import imgui.moulberry90.ImGui;
@@ -57,8 +58,8 @@ public final class CutEditor {
             if (ImGui.button("Mark cut start")) { start[0] = tick; end[0] = -1; }
             ImGui.sameLine();
             if (ImGui.button("Mark cut end")) end[0] = tick;
-            ImGui.inputInt("Start tick", start);
-            ImGui.inputInt("End tick", end);
+            ImGuiHelper.inputInt("Start tick", start);
+            ImGuiHelper.inputInt("End tick", end);
             if (ImGui.button("Add cut")) {
                 if (start[0] >= 0 && end[0] > start[0] && end[0] <= total) {
                     var next = new java.util.ArrayList<>(cuts);
@@ -69,8 +70,7 @@ public final class CutEditor {
                     ReplayUI.setInfoOverlayShort("Choose a valid start and end within the replay");
                 }
             }
-            boolean[] enabled = {preview};
-            if (ImGui.checkbox("Skip cuts during playback", enabled)) preview = enabled[0];
+            if (ImGui.checkbox("Skip cuts during playback", preview)) preview = !preview;
             ImGui.textWrapped("Exports always omit marked ranges. Paused seeking can inspect the original footage.");
             ImGui.separator();
             History history = histories.computeIfAbsent(scene, ignored -> new History());
