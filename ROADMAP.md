@@ -33,12 +33,6 @@
 
 ## Future ideas — Research and planning only
 
-### Phase 5 — On-screen editing elements
-
-- Explore timeline-controlled shapes, text and highlighted blocks rendered directly in the replay editor and export.
-- Consider text effects, glows, outlines and highlights, with editable timing and movement.
-- Investigate how overlays should attach to screen or world positions and remain consistent between preview and export.
-
 ### Phase 6 — Recording to world conversion
 
 - Investigate converting Flashback recordings into playable Minecraft worlds.
@@ -60,7 +54,13 @@
 - Evaluate client-side lighting or visual effects against Minecraft's block-light system. Check chunk updates, shadows, entity lighting and export consistency before choosing an approach.
 - Keep virtual lights separate from recorded world data. Assess performance and compatibility with other rendering mods.
 
-These ideas are unimplemented. Phase numbers indicate a tentative order and can change after research.
+### Phase 5 — On-screen editing elements (deferred until last)
+
+- Explore timeline-controlled shapes, text and highlighted blocks rendered directly in the replay editor and export.
+- Consider text effects, glows, outlines and highlights, with editable timing and movement.
+- Investigate how overlays should attach to screen or world positions and remain consistent between preview and export.
+
+Phase 5 is deferred until the other planned phases are complete. Existing phase numbers are retained for continuity.
 
 ## Release checks
 
