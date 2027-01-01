@@ -17,7 +17,8 @@
   "mixins": [
     "flashback_toolkit.mixins.json",
     "flashback_toolkit.audio.mixins.json",
-    "flashback_toolkit.cuts.mixins.json"
+    "flashback_toolkit.cuts.mixins.json",
+    "flashback_toolkit.world.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=0.19.5",

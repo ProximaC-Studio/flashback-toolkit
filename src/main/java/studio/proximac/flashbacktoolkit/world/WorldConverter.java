@@ -16,6 +16,8 @@ import java.util.concurrent.CompletableFuture;
 public final class WorldConverter {
     private static boolean open;
     private static WorldTerrain terrain = WorldTerrain.NORMAL;
+    private static boolean fullRecording = true;
+    private static volatile boolean scanLaunched;
     private static volatile boolean busy;
     private static volatile String status = "";
 
@@ -44,9 +46,13 @@ public final class WorldConverter {
         if (ImGuiHelper.beginPopupModalCloseable("Recording to world (experimental)###ToolkitWorldConverter",
                 ImGuiWindowFlags.AlwaysAutoResize)) {
             ImGui.textUnformatted("Export the viewed dimension as a new overworld.");
-            ImGui.textUnformatted("Only recorded chunks in this dimension are included.");
-            ImGui.textUnformatted("Entities, other dimensions and server data are not included.");
-            ImGui.textUnformatted("New terrain uses seed 0. Recorded blocks stay unchanged.");
+            ImGui.textUnformatted("Only the selected dimension is exported as an overworld.");
+            if (ImGui.checkbox("Scan entire recording", fullRecording)) fullRecording = !fullRecording;
+            ImGui.textWrapped(fullRecording
+                    ? "Collects chunks as the replay advances. Keep the replay open and paused."
+                    : "Exports chunks available at the current tick.");
+            ImGui.textWrapped("Entities use their last observed state. Player and NPC markers do not preserve skins.");
+            ImGui.textUnformatted("New terrain uses the selected seed. Recorded blocks stay unchanged.");
             if (ImGui.beginCombo("World type", terrain.label())) {
                 for (var option : WorldTerrain.values()) {
                     if (ImGui.selectable(option.label())) terrain = option;
@@ -56,12 +62,17 @@ public final class WorldConverter {
             ImGui.textUnformatted("Nether and End change terrain generation only.");
             ImGui.textUnformatted("Sky and dimension behavior remain overworld.");
             ImGui.textUnformatted("A new world is written to the Minecraft saves folder.");
+            WorldSettingsEditor.render();
             WorldRuleEditor.render();
             var replay = Flashback.getReplayServer();
-            boolean ready = replay != null && replay.replayPaused && !Flashback.isExporting() && !busy;
-            if (!ready && !busy) ImGui.textUnformatted("Pause the replay before exporting.");
-            if (!status.isEmpty()) ImGui.textWrapped(status);
-            if (ready && ImGui.button("Export snapshot")) start();
+            boolean scanning = WorldScan.running();
+            boolean ready = replay != null && replay.replayPaused && !Flashback.isExporting()
+                    && !busy && !scanning && WorldSettingsEditor.valid();
+            if (!ready && !busy && !scanning) ImGui.textUnformatted("Pause the replay and check settings before exporting.");
+            String message = scanLaunched ? WorldScan.status() : status;
+            if (!message.isEmpty()) ImGui.textWrapped(message);
+            if (ready && ImGui.button(fullRecording ? "Scan and export world" : "Export snapshot")) start();
+            if (scanning && ImGui.button("Cancel scan")) WorldScan.cancel();
             ImGui.sameLine();
             if (ImGui.button("Close")) {
                 visible = false;
@@ -83,6 +94,9 @@ public final class WorldConverter {
         }
         var dimension = minecraft.level.dimension();
         var selectedTerrain = terrain;
+        var selectedOptions = WorldSettingsEditor.values();
+        boolean scan = fullRecording;
+        scanLaunched = false;
         var selectedRules = WorldRuleEditor.values();
         var selectedDifficulty = WorldRuleEditor.difficulty();
         var gameDirectory = minecraft.gameDirectory.toPath();
@@ -92,7 +106,15 @@ public final class WorldConverter {
         try {
             replay.executeIfPossible(() -> {
                 try {
-                    var snapshot = WorldSnapshot.capture(replay, dimension, name, selectedTerrain, selectedRules, selectedDifficulty);
+                    if (scan) {
+                        WorldScan.start(replay, dimension, gameDirectory, name, selectedTerrain, selectedRules,
+                                selectedDifficulty, selectedOptions);
+                        scanLaunched = true;
+                        busy = false;
+                        return;
+                    }
+                    var snapshot = WorldSnapshot.capture(replay, dimension, name, selectedTerrain, selectedRules,
+                            selectedDifficulty, selectedOptions);
                     status = "Writing " + snapshot.chunks().size() + " chunks...";
                     CompletableFuture.runAsync(() -> {
                         try {
@@ -116,7 +138,7 @@ public final class WorldConverter {
         }
     }
 
-    private static void notifyClient(String message) {
+    static void notifyClient(String message) {
         Minecraft.getInstance().execute(() -> ReplayUI.setInfoOverlayShort(message));
     }
 

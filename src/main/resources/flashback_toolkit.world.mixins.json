@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "studio.proximac.flashbacktoolkit.world.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["ReplayScanMixin", "ReplayPacketScanMixin"],
+  "injectors": { "defaultRequire": 1 }
+}
