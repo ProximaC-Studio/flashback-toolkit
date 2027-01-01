@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0-alpha.7 — Unreleased
+
+- Add smooth movement as a cut transition for the camera and matching loaded entities.
+- Interpolate rendered poses with adjustable duration in playback and export.
+
 ## 0.2.0-alpha.6 — Unreleased
 
 - Replace video-only cuts with adjustable crossfades in playback and export.

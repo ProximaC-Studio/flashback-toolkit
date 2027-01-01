@@ -16,11 +16,14 @@ Click a cut's strip or its row in **Replay cuts...** to select it. Each compact 
 Select a cut and choose its mode under **Selected cut mode**.
 
 - **Hard cut** skips the range and jumps directly to the next retained frame.
-- **Crossfade** skips the range and dissolves from the last outgoing image into the moving incoming frames. Set **Fade duration (s)** from 0.1 to 2 seconds. The default is 0.5 seconds.
+- **Crossfade** skips the range and dissolves from the last outgoing image into the moving incoming frames.
+- **Smooth movement** skips the range and interpolates the camera and matching loaded entities from their outgoing poses toward their incoming poses. It uses smooth acceleration and deceleration.
 
-Hard cuts use blue timeline strips and crossfades use green strips. Existing video-only cuts migrate to crossfades. The dissolve blends images, so moving subjects can briefly appear doubled. It does not change entity positions or add time to the export.
+Set **Transition duration (s)** from 0.1 to 2 seconds for either transition. The default is 0.5 seconds.
 
-**Skip cuts during playback** makes a playing replay jump over marked ranges and previews crossfades. Paused seeking still lets you inspect the original footage. The toggle affects preview only.
+Hard cuts use blue timeline strips, crossfades use green strips, and smooth movement uses orange strips. Existing video-only cuts migrate to crossfades. The dissolve can briefly double moving subjects. Smooth movement changes rendered poses only, and can move subjects or the camera through walls. Entities without a matching UUID and type appear at their incoming position. World changes still occur at the cut. Neither transition adds time to the export.
+
+**Skip cuts during playback** makes a playing replay jump over marked ranges and previews transitions. Paused seeking still lets you inspect the original footage. The toggle affects preview only.
 
 Flashback's normal export and Toolkit's batch queue omit the marked ranges and write the remaining frames into one video. The export's existing start/end selection still applies. An entirely removed export range is rejected.
 
