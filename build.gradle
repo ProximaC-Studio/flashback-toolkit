@@ -72,3 +72,9 @@ check.dependsOn modelChecks
 // The model checks are a standalone Java program and need no test framework
 // or Minecraft's native runtime libraries.
 tasks.named('test') { enabled = false }
+
+// Source archives must never be discovered as runnable Fabric mods.
+tasks.named('sourcesJar') {
+    exclude 'fabric.mod.json'
+    exclude '*.mixins.json'
+}
