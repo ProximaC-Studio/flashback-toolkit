@@ -6,7 +6,10 @@
     "EditorSceneMixin",
     "TimelineCutsMixin",
     "ExportTickAccessor",
-    "ExportJobMixin"
+    "ExportJobMixin",
+    "FramebufferQueueMixin",
+    "DownloadedFrameAccessor",
+    "GameRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1
