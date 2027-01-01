@@ -5,6 +5,7 @@ import com.moulberry.flashback.exporting.ExportJob;
 import com.moulberry.flashback.exporting.VideoWriter;
 import com.moulberry.flashback.exporting.SaveableFramebufferQueue;
 import studio.proximac.flashbacktoolkit.cuts.ExportFrameAccess;
+import studio.proximac.flashbacktoolkit.cuts.SmoothMotion;
 import com.moulberry.flashback.exporting.ExportSettings;
 import com.moulberry.flashback.sound.FlashbackAudioManager;
 import net.minecraft.client.Minecraft;
@@ -31,6 +32,7 @@ public class ExportJobMixin {
     @Shadow private void runClientTick(boolean frozen) { throw new AssertionError(); }
     @Unique private List<CutRange> toolkit$exportCuts = List.of();
     @Unique private double toolkit$lastSourceTick = Double.NaN;
+    @Unique private long toolkit$frameIndex;
 
     @Inject(method = "run", at = @At("HEAD"), cancellable = true)
     private void toolkit$validate(CallbackInfo ci) {
@@ -45,6 +47,7 @@ public class ExportJobMixin {
 
     @Inject(method = "doExport", at = @At("HEAD"))
     private void toolkit$configureFrames(VideoWriter writer, SaveableFramebufferQueue queue, CallbackInfo ci) {
+        toolkit$frameIndex = 0;
         ((ExportFrameAccess) queue).toolkit$configure(toolkit$exportCuts, settings.framerate());
     }
 
@@ -54,6 +57,7 @@ public class ExportJobMixin {
     private void toolkit$flushAtCut(VideoWriter writer, SaveableFramebufferQueue queue, CallbackInfo ci) {
         double sourceTick = settings.startTick() + currentTickDouble;
         ((ExportFrameAccess) queue).toolkit$sourceTick(sourceTick);
+        SmoothMotion.exportFrame(toolkit$exportCuts, sourceTick, toolkit$frameIndex++ / Math.max(1, settings.framerate()));
         double previous = Double.isNaN(toolkit$lastSourceTick) ? settings.startTick() : toolkit$lastSourceTick;
         if (!toolkit$exportCuts.isEmpty() && CutRanges.crossesCut(toolkit$exportCuts, previous, sourceTick)) {
             // Process the replay packets at the new location before rendering its first frame.
@@ -62,6 +66,11 @@ public class ExportJobMixin {
             runClientTick(false);
         }
         toolkit$lastSourceTick = sourceTick;
+    }
+
+    @Inject(method = "doExport", at = @At("RETURN"))
+    private void toolkit$finishMotion(VideoWriter writer, SaveableFramebufferQueue queue, CallbackInfo ci) {
+        SmoothMotion.finishExport();
     }
 
     @Inject(method = "calculateTicks", at = @At("RETURN"), cancellable = true)

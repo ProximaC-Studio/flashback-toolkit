@@ -9,7 +9,9 @@
     "ExportJobMixin",
     "FramebufferQueueMixin",
     "DownloadedFrameAccessor",
-    "GameRendererMixin"
+    "GameRendererMixin",
+    "CameraMotionMixin",
+    "EntityMotionMixin"
   ],
   "injectors": {
     "defaultRequire": 1

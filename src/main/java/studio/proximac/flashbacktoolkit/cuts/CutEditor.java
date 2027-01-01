@@ -134,8 +134,12 @@ public final class CutEditor {
                         setMode(state, scene, cuts, CutMode.CROSSFADE);
                         return;
                     }
-                    if (selected.mode() == CutMode.CROSSFADE) {
-                        ImGui.sliderFloat("Fade duration (s)", fadeSeconds, 0.1f, 2.0f, "%.2f");
+                    if (ImGui.radioButton("Smooth movement", selected.mode() == CutMode.SMOOTH_MOVEMENT)) {
+                        setMode(state, scene, cuts, CutMode.SMOOTH_MOVEMENT);
+                        return;
+                    }
+                    if (selected.mode() == CutMode.CROSSFADE || selected.mode() == CutMode.SMOOTH_MOVEMENT) {
+                        ImGui.sliderFloat("Transition duration (s)", fadeSeconds, 0.1f, 2.0f, "%.2f");
                         if (ImGui.isItemDeactivatedAfterEdit()) {
                             var replacement = new CutRange(selected.start(), selected.end(), selected.mode(),
                                     Math.round(fadeSeconds[0] * 1000));
@@ -225,7 +229,11 @@ public final class CutEditor {
                         if (hovered) {
                             ImGui.setTooltip(String.format(java.util.Locale.ROOT, "Cut %d: %s (%.2f s)",
                                     i + 1, full, (cut.end() - cut.start()) / 20.0) + "\n"
-                                    + (cut.mode() == CutMode.HARD ? "Hard cut" : "Crossfade"));
+                                    + switch (cut.mode()) {
+                                        case HARD -> "Hard cut";
+                                        case SMOOTH_MOVEMENT -> "Smooth movement";
+                                        default -> "Crossfade";
+                                    });
                         }
                         ImGui.sameLine();
                         ImGui.pushStyleColor(ImGuiCol.Button, 0.35f, 0.19f, 0.20f, 0.65f);

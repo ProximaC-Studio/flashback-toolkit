@@ -5,6 +5,8 @@ import studio.proximac.flashbacktoolkit.cuts.CutRange;
 import studio.proximac.flashbacktoolkit.cuts.CutMode;
 import studio.proximac.flashbacktoolkit.cuts.CrossfadeClock;
 import studio.proximac.flashbacktoolkit.cuts.CrossfadePixels;
+import studio.proximac.flashbacktoolkit.cuts.MotionClock;
+import studio.proximac.flashbacktoolkit.cuts.MotionMath;
 import studio.proximac.flashbacktoolkit.cuts.CutRanges;
 
 import java.util.List;
@@ -49,6 +51,17 @@ public final class CutChecks {
                 || CrossfadePixels.blend(0x12345678, 0xabcdef01, 0) != 0x12345678
                 || CrossfadePixels.blend(0x12345678, 0xabcdef01, 256) != 0xabcdef01) {
             throw new AssertionError("Crossfade channel blending");
+        }
+        var motion = new MotionClock();
+        var motionCuts = List.of(new CutRange(10, 20, CutMode.SMOOTH_MOVEMENT, 500), new CutRange(30, 40));
+        if (motion.advance(motionCuts, 9, 0) || !motion.advance(motionCuts, 20, 1)
+                || motion.weight() != 0 || motion.advance(motionCuts, 21, 1.25)
+                || Math.abs(motion.weight() - 0.5) > 0.00001
+                || motion.advance(motionCuts, 22, 1.5) || motion.weight() != 1
+                || motion.advance(motionCuts, 40, 2) || motion.weight() != 1
+                || MotionMath.angle(350, 10, 0.5) != 360
+                || MotionMath.angle(10, 350, 0.5) != 0) {
+            throw new AssertionError("Smooth movement timing and angles");
         }
         var clock = new CrossfadeClock(List.of(new CutRange(10, 20, CutMode.CROSSFADE, 500),
                 new CutRange(40, 50)), 20);
