@@ -38,7 +38,7 @@ final class WorldSnapshot {
 
     private WorldSnapshot() {}
 
-    static Snapshot capture(ReplayServer replay, ResourceKey<Level> dimension, String name) throws ReflectiveOperationException {
+    static Snapshot capture(ReplayServer replay, ResourceKey<Level> dimension, String name, WorldTerrain terrain) throws ReflectiveOperationException {
         if (Flashback.getReplayServer() != replay || !replay.replayPaused || Flashback.isExporting()) {
             throw new IllegalStateException("Pause the replay and stop any video export first.");
         }
@@ -94,9 +94,10 @@ final class WorldSnapshot {
         var settings = new LevelSettings(name, GameType.CREATIVE, false, Difficulty.PEACEFUL, true,
                 new GameRules(config.enabledFeatures()), config);
         var options = new WorldOptions(0L, true, false);
-        var worldGen = WorldGenSettings.encode(registry.createSerializationContext(NbtOps.INSTANCE), options, dimensions)
+        var selectedDimensions = terrain.dimensions(registry, dimensions);
+        var worldGen = WorldGenSettings.encode(registry.createSerializationContext(NbtOps.INSTANCE), options, selectedDimensions)
                 .getOrThrow();
-        var data = new PrimaryLevelData(settings, options, PrimaryLevelData.SpecialWorldProperty.NONE, Lifecycle.stable());
+        var data = new PrimaryLevelData(settings, options, terrain.specialProperty(), Lifecycle.stable());
         data.setSpawn(LevelData.RespawnData.of(Level.OVERWORLD,
                 new BlockPos(spawn.getMiddleBlockX(), spawnY, spawn.getMiddleBlockZ()), 0, 0));
         data.setGameTime(level.getGameTime());

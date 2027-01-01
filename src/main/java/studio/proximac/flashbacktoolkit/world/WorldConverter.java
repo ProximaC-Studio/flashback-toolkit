@@ -15,6 +15,7 @@ import java.util.concurrent.CompletableFuture;
 /** Experimental snapshot exporter. The replay is never modified. */
 public final class WorldConverter {
     private static boolean open;
+    private static WorldTerrain terrain = WorldTerrain.NORMAL;
     private static volatile boolean busy;
     private static volatile String status = "";
 
@@ -45,7 +46,15 @@ public final class WorldConverter {
             ImGui.textUnformatted("Export the viewed dimension as a new overworld.");
             ImGui.textUnformatted("Only recorded chunks in this dimension are included.");
             ImGui.textUnformatted("Entities, other dimensions and server data are not included.");
-            ImGui.textUnformatted("Unrecorded terrain will generate with seed 0.");
+            ImGui.textUnformatted("New terrain uses seed 0. Recorded blocks stay unchanged.");
+            if (ImGui.beginCombo("World type", terrain.label())) {
+                for (var option : WorldTerrain.values()) {
+                    if (ImGui.selectable(option.label())) terrain = option;
+                }
+                ImGui.endCombo();
+            }
+            ImGui.textUnformatted("Nether and End change terrain generation only.");
+            ImGui.textUnformatted("Sky and dimension behavior remain overworld.");
             ImGui.textUnformatted("A new world is written to the Minecraft saves folder.");
             var replay = Flashback.getReplayServer();
             boolean ready = replay != null && replay.replayPaused && !Flashback.isExporting() && !busy;
@@ -72,6 +81,7 @@ public final class WorldConverter {
             return;
         }
         var dimension = minecraft.level.dimension();
+        var selectedTerrain = terrain;
         var gameDirectory = minecraft.gameDirectory.toPath();
         String name = "Flashback-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"));
         busy = true;
@@ -79,7 +89,7 @@ public final class WorldConverter {
         try {
             replay.executeIfPossible(() -> {
                 try {
-                    var snapshot = WorldSnapshot.capture(replay, dimension, name);
+                    var snapshot = WorldSnapshot.capture(replay, dimension, name, selectedTerrain);
                     status = "Writing " + snapshot.chunks().size() + " chunks...";
                     CompletableFuture.runAsync(() -> {
                         try {
