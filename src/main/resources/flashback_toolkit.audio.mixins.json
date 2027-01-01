@@ -7,7 +7,8 @@
     "PlayingAudioAccessor",
     "AudioKeyframeMixin",
     "AudioAdapterMixin",
-    "AudioChangeMixin"
+    "AudioChangeMixin",
+    "TimelineWindowMixin"
   ],
   "injectors": {
     "defaultRequire": 1

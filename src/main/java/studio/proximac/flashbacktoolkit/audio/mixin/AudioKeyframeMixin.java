@@ -18,6 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import studio.proximac.flashbacktoolkit.audio.AudioClipAccess;
 import studio.proximac.flashbacktoolkit.audio.AudioClipSettings;
 import studio.proximac.flashbacktoolkit.audio.AudioChangeAccess;
+import studio.proximac.flashbacktoolkit.audio.AudioEdgeEditor;
 
 import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
@@ -63,6 +64,10 @@ public abstract class AudioKeyframeMixin implements AudioClipAccess {
 
     @Inject(method = "renderEditKeyframe", at = @At("HEAD"))
     private void toolkit$edit(Consumer<Consumer<Keyframe>> update, CallbackInfo ci) {
+        if (ImGui.button("Split at playhead")) {
+            AudioEdgeEditor.requestSplit((AudioKeyframe) (Object) this);
+            ImGui.closeCurrentPopup();
+        }
         toolkit$slider("Volume", toolkit$settings.volume(), 0, 2, AudioClipSettings::withVolume, update);
         ensureAudioBufferLoaded();
         if (audioBuffer == null || audioBuffer == FlashbackAudioBuffer.EMPTY
@@ -90,11 +95,16 @@ public abstract class AudioKeyframeMixin implements AudioClipAccess {
         ensureAudioBufferLoaded();
         if (audioBuffer == null || audioBuffer == FlashbackAudioBuffer.EMPTY || scale <= 0) return;
         float sourceDuration = audioBuffer.durationInSeconds();
-        float duration = toolkit$settings.duration(sourceDuration);
+        AudioClipSettings settings = AudioEdgeEditor.display(times, tick, toolkit$settings);
+        x = AudioEdgeEditor.displayX(times, tick, x, scale);
+        float duration = settings.duration(sourceDuration);
         if (sourceDuration <= 0 || duration <= 0) { ci.cancel(); return; }
         float length = duration * 20 / scale;
         var next = times.ceilingEntry(tick + 1);
-        if (next != null) length = Math.min(length, (next.getKey() - tick) / scale);
+        if (next != null) {
+            float nextX = (next.getKey() - tick) / scale;
+            length = Math.min(length, nextX);
+        }
         if (length <= 0) { ci.cancel(); return; }
         int fullWidth = Math.clamp((int) (sourceDuration * 20 / scale), 1, 1_000_000);
         byte[] wave = audioBuffer.getAveragedWaveform(fullWidth);
@@ -102,12 +112,32 @@ public abstract class AudioKeyframeMixin implements AudioClipAccess {
         int end = Math.min((int) length, (int) (maxX - x));
         draw.addRectFilled(x, y - size, x + length, y + size, colour & 0xAAFFFFFF);
         draw.addRect(x, y - size, x + length, y + size, colour);
-        for (int i = start; i < end; i++) {
-            float source = toolkit$settings.sourceStart() + i * scale / 20;
+        for (int i = start; i < end && wave.length > 0; i++) {
+            float source = settings.sourceStart() + i * scale / 20;
             int index = Math.clamp((int) (source / sourceDuration * wave.length), 0, wave.length - 1);
             float top = y + size - 2 * size * (wave[index] - (float) Byte.MIN_VALUE) / 255;
             draw.addRectFilled(x + i, top, x + i + 1, y + size, 0xFFE37D77);
         }
+        // The envelope is piecewise linear. Include the intersection when fades overlap.
+        float visibleDuration = length * scale / 20;
+        float[] points = {0, Math.min(visibleDuration, settings.fadeIn()),
+                Math.clamp(duration - settings.fadeOut(), 0, visibleDuration),
+                Math.clamp(duration * settings.fadeIn() / Math.max(0.0001f, settings.fadeIn() + settings.fadeOut()), 0, visibleDuration),
+                visibleDuration};
+        java.util.Arrays.sort(points);
+        float lastX = x, lastY = 0;
+        for (int i = 0; i < points.length; i++) {
+            float t = points[i];
+            float fadeIn = settings.fadeIn() > 0 ? Math.min(1, t / settings.fadeIn()) : 1;
+            float fadeOut = settings.fadeOut() > 0 ? Math.min(1, Math.max(0, (duration - t) / settings.fadeOut())) : 1;
+            float gain = settings.volume() * Math.min(fadeIn, fadeOut);
+            float px = x + t * 20 / scale;
+            float py = y + size - (gain / 2) * size * 2;
+            if (i > 0) draw.addLine(lastX, lastY, px, py, 0xFF75DFFF, 1.5f);
+            lastX = px;
+            lastY = py;
+        }
+        AudioEdgeEditor.handles(draw, times, tick, x, x + length, y, size, scale, minX, maxX, sourceDuration);
         ci.cancel();
     }
 
