@@ -39,6 +39,7 @@ public final class BatchExportWindow {
     private static ImString filenamePatternField;
     private static ImString outputFolderField;
     private static ImString bitrateField;
+    private static ImString presetName;
     private static int[] startingSequenceNumberField;
 
     private static boolean[] sceneIncluded = new boolean[0];
@@ -59,6 +60,7 @@ public final class BatchExportWindow {
             filenamePatternField = ImGuiHelper.createResizableImString(settings.filenamePattern);
             outputFolderField = ImGuiHelper.createResizableImString(settings.outputFolder);
             bitrateField = ImGuiHelper.createResizableImString(settings.bitrateText);
+            presetName = ImGuiHelper.createResizableImString("My preset");
             bitrateField.inputData.allowedChars = "0123456789kmb";
             startingSequenceNumberField = new int[]{settings.startingSequenceNumber};
             initialized = true;
@@ -117,6 +119,7 @@ public final class BatchExportWindow {
                 return;
             }
 
+            renderPresets();
             renderNamingSection();
             renderExportOptionsSection();
             renderRangeModeSection();
@@ -131,6 +134,39 @@ public final class BatchExportWindow {
 
             ImGuiHelper.endPopupModalCloseable();
         }
+    }
+
+    private static void renderPresets() {
+        ImGuiHelper.separatorWithText("Export presets");
+        ImGui.inputText("Preset name", presetName);
+        if (ImGui.button("Save preset")) {
+            String name = ImGuiHelper.getString(presetName).trim();
+            if (!name.isEmpty()) {
+                settings.filenamePattern = ImGuiHelper.getString(filenamePatternField);
+                settings.outputFolder = ImGuiHelper.getString(outputFolderField);
+                settings.bitrateText = ImGuiHelper.getString(bitrateField);
+                settings.startingSequenceNumber = startingSequenceNumberField[0];
+                ExportPresets.put(name, settings);
+            }
+        }
+        for (String name : java.util.List.copyOf(ExportPresets.all().keySet())) {
+            if (ImGui.button("Load##" + name)) {
+                settings = ExportPresets.copy(ExportPresets.all().get(name));
+                filenamePatternField.set(settings.filenamePattern == null ? "" : settings.filenamePattern);
+                outputFolderField.set(settings.outputFolder == null ? "" : settings.outputFolder);
+                bitrateField.set(settings.bitrateText == null ? "20m" : settings.bitrateText);
+                startingSequenceNumberField[0] = settings.startingSequenceNumber;
+            }
+            ImGui.sameLine();
+            ImGui.text(name);
+            ImGui.sameLine();
+            if (ImGui.smallButton("Delete##" + name)) ExportPresets.remove(name);
+        }
+    }
+
+    private static void setResolution(int width, int height) {
+        settings.resolution[0] = width;
+        settings.resolution[1] = height;
     }
 
     private static void renderNamingSection() {
@@ -169,6 +205,17 @@ public final class BatchExportWindow {
     private static void renderExportOptionsSection() {
         ImGuiHelper.separatorWithText(I18n.get("flashback.capture_options"));
 
+        if (ImGui.button("1080p")) setResolution(1920, 1080);
+        ImGui.sameLine();
+        if (ImGui.button("1440p")) setResolution(2560, 1440);
+        ImGui.sameLine();
+        if (ImGui.button("4K")) setResolution(3840, 2160);
+        ImGui.sameLine();
+        if (ImGui.button("Vertical 1080")) setResolution(1080, 1920);
+        ImGui.sameLine();
+        if (ImGui.button("Square")) setResolution(1080, 1080);
+        ImGui.sameLine();
+        if (ImGui.button("Portrait 4:5")) setResolution(1080, 1350);
         ImGuiHelper.inputInt(I18n.get("flashback.resolution"), settings.resolution);
         if (settings.resolution[0] < 16) settings.resolution[0] = 16;
         if (settings.resolution[1] < 16) settings.resolution[1] = 16;
