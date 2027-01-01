@@ -31,8 +31,7 @@ final class ExportPresets {
                     if (loaded != null) loaded.forEach((name, value) -> {
                         if (name != null && !name.isBlank() && value != null
                                 && value.resolution != null && value.resolution.length == 2
-                                && value.framerate != null && value.framerate.length == 1
-                                && value.orthographicZoom != null && value.orthographicZoom.length == 1) {
+                                && value.framerate != null && value.framerate.length == 1) {
                             presets.put(name, value);
                         }
                     });

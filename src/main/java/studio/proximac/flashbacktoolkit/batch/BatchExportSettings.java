@@ -2,7 +2,6 @@ package studio.proximac.flashbacktoolkit.batch;
 
 import com.moulberry.flashback.Flashback;
 import com.moulberry.flashback.combo_options.AudioCodec;
-import com.moulberry.flashback.combo_options.ExportProjection;
 import com.moulberry.flashback.combo_options.VideoCodec;
 import com.moulberry.flashback.combo_options.VideoContainer;
 import com.moulberry.flashback.configuration.FlashbackConfigV1;
@@ -28,8 +27,6 @@ public class BatchExportSettings {
 
     public int[] resolution = {1920, 1080};
     public float[] framerate = {60.0f};
-    public ExportProjection projection = ExportProjection.PERSPECTIVE;
-    public float[] orthographicZoom = {1.0f};
     public boolean resetRng = false;
     public boolean ssaa = false;
     public boolean noGui = false;
@@ -65,12 +62,6 @@ public class BatchExportSettings {
         }
         if (config.internalExport.framerate != null && config.internalExport.framerate.length == 1) {
             settings.framerate = config.internalExport.framerate.clone();
-        }
-        if (config.internalExport.projection != null) {
-            settings.projection = config.internalExport.projection;
-        }
-        if (config.internalExport.orthographicZoom != null && config.internalExport.orthographicZoom.length == 1) {
-            settings.orthographicZoom = config.internalExport.orthographicZoom.clone();
         }
         settings.resetRng = config.internalExport.resetRng;
         settings.ssaa = config.internalExport.ssaa;

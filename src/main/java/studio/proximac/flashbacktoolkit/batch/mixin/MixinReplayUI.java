@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * Makes the batch export window render every frame, right alongside
  * Flashback's own windows (StartExportWindow, PreferencesWindow, ...).
  */
-@Mixin(ReplayUI.class)
+@Mixin(value = ReplayUI.class, remap = false)
 public class MixinReplayUI {
 
     @Inject(

@@ -101,8 +101,8 @@ public final class FramingGuides {
             ImGui.end();
             if (changed) save();
         }
-        if (!enabled || Minecraft.getInstance().gui.screen() != null
-                || Minecraft.getInstance().gui.overlay() != null
+        if (!enabled || Minecraft.getInstance().screen != null
+                || Minecraft.getInstance().getOverlay() != null
                 || ReplayUI.frameWidth <= 0 || ReplayUI.frameHeight <= 0) return;
         var r = FrameGeometry.fit(ReplayUI.frameX, ReplayUI.frameY, ReplayUI.frameWidth,
                 ReplayUI.frameHeight, ratio[0], ratio[1]);

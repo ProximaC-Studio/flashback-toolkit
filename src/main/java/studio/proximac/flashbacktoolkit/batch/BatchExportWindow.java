@@ -1,12 +1,11 @@
 package studio.proximac.flashbacktoolkit.batch;
 
 import com.moulberry.flashback.combo_options.AudioCodec;
-import com.moulberry.flashback.combo_options.ExportProjection;
 import com.moulberry.flashback.combo_options.VideoCodec;
 import com.moulberry.flashback.combo_options.VideoContainer;
 import com.moulberry.flashback.editor.ui.ImGuiHelper;
 import com.moulberry.flashback.editor.ui.ReplayUI;
-import com.moulberry.flashback.utils.AsyncFileDialogs;
+import com.moulberry.flashback.exporting.AsyncFileDialogs;
 import com.moulberry.flashback.state.EditorScene;
 import com.moulberry.flashback.state.EditorState;
 import com.moulberry.flashback.state.EditorStateManager;
@@ -223,23 +222,6 @@ public final class BatchExportWindow {
         if (settings.resolution[1] % 2 != 0) settings.resolution[1] += 1;
 
         ImGuiHelper.inputFloat(I18n.get("flashback.framerate"), settings.framerate);
-
-        settings.projection = ImGuiHelper.enumCombo(I18n.get("flashback.projection"), settings.projection);
-        if (settings.projection == ExportProjection.ORTHOGRAPHIC) {
-            ImGui.sliderFloat("Ortho Zoom", settings.orthographicZoom, 0.0f, 10.0f);
-        } else if (settings.projection == ExportProjection.CUBE_MAP) {
-            int resX = settings.resolution[0];
-            int resY = settings.resolution[1];
-            if (resX % 4 != 0 || resY % 3 != 0 || resX != resY * 4 / 3) {
-                ImGui.text("Warning: Resolution should be 4:3 for cube map export");
-            }
-        } else if (settings.projection == ExportProjection.EQUIRECTANGULAR) {
-            int resX = settings.resolution[0];
-            int resY = settings.resolution[1];
-            if (resX != resY * 2) {
-                ImGui.text("Warning: Resolution should be 2:1 for equirectangular export");
-            }
-        }
 
         if (ImGui.checkbox(I18n.get("flashback.reset_rng"), settings.resetRng)) {
             settings.resetRng = !settings.resetRng;

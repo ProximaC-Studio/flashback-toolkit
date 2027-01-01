@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * Appends a "Queue All Scenes..." entry to Flashback's own main menu bar,
  * right after its stock items (File, Preferences, Player List, ...).
  */
-@Mixin(MainMenuBar.class)
+@Mixin(value = MainMenuBar.class, remap = false)
 public class MixinMainMenuBar {
 
     @Inject(method = "renderInner", at = @At("TAIL"))
