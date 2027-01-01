@@ -47,3 +47,7 @@ tasks.register('modelChecks', JavaExec) {
     mainClass = 'studio.proximac.flashbacktoolkit.ModelChecks'
 }
 check.dependsOn modelChecks
+
+// The model checks are a standalone Java program and need no test framework
+// or Minecraft's native runtime libraries.
+tasks.named('test') { enabled = false }
