@@ -10,8 +10,8 @@
 ## Phase 2 — Timeline editing
 
 - Implemented: split enabled audio clips at the playhead using Flashback history.
-- Native keyframe movement and undo/redo remain available. Source trimming uses numeric fields.
-- Planned: dedicated drag-to-resize handles, individual clip split controls and improved waveform interaction.
+- Implemented: draggable clip edges with source and neighboring-keyframe limits, per-clip splitting and a volume envelope over the waveform.
+- Planned: further waveform interaction and verification of edge dragging in game.
 - Verify split boundaries, fade continuity and undo/redo in game.
 
 ## Phase 3 — Replay cuts

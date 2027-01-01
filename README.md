@@ -16,6 +16,12 @@ Select an imported audio keyframe in the Flashback timeline to edit its volume, 
 
 Use **Split all audio at playhead** in the replay editor menu bar to split each enabled audio track that has a clip spanning the playhead. Flashback's undo and redo history handles the split. Move keyframes using the native timeline controls and adjust source times in the keyframe editor.
 
+The colored line over the waveform shows the volume envelope, including fades. The bottom represents 0% and the top 200%.
+
+Hover near the left or right edge of an audio bar until the horizontal resize cursor appears. Drag the edge to trim or extend the clip. Left-edge dragging also moves its timeline start. Extension is limited by the source file and neighboring keyframes. Changes are recorded in Flashback's undo/redo history when you release the mouse.
+
+To split one clip, place the playhead inside it, right-click the audio bar and choose **Split at playhead**. Each resulting clip has its own trim handles. **Split all audio at playhead** remains available in the menu bar.
+
 Audio settings are stored with the keyframes in the replay project. The addon applies the gain during Flashback's audio handling for preview and export. Verify both on a short test export before relying on them. Resaving the project without the addon may discard its settings. Keep the referenced audio files available.
 
 ### Batch export and presets
