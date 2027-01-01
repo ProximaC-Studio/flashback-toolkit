@@ -144,70 +144,91 @@ public final class CutEditor {
     }
 
     private static void renderList(EditorState state, EditorScene scene, List<CutRange> cuts) {
-        float height = Math.max(ReplayUI.scaleUi(105), Math.min(ReplayUI.scaleUi(235),
-                ImGui.getContentRegionAvailY() - ReplayUI.scaleUi(85)));
+        float rowHeight = ImGui.getTextLineHeight() + ReplayUI.scaleUi(6);
+        float spacing = ReplayUI.scaleUi(3);
+        float contentHeight = cuts.size() * (rowHeight + spacing) + ReplayUI.scaleUi(12);
+        float height = Math.max(ReplayUI.scaleUi(38), Math.min(contentHeight,
+                Math.min(ReplayUI.scaleUi(210), ImGui.getContentRegionAvailY() - ReplayUI.scaleUi(72))));
         boolean visible = ImGui.beginChild("##CutList", 0, height, true);
         try {
             if (!visible) return;
             if (cuts.isEmpty()) {
-                ImGui.spacing();
                 ImGui.textDisabled("No cuts yet");
-                ImGui.textWrapped("Move the playhead to a section and add a cut. Drag its timeline handles to adjust the bounds.");
                 return;
             }
-            for (int i = 0; i < cuts.size(); i++) {
-                CutRange cut = cuts.get(i);
-                boolean active = isSelected(scene, cut);
-                ImGui.pushID(i);
-                try {
-                    float deleteWidth = ReplayUI.scaleUi(64);
-                    float rowHeight = ImGui.getTextLineHeight() * 2 + ReplayUI.scaleUi(12);
-                    float rowWidth = Math.max(1, ImGui.getContentRegionAvailX() - deleteWidth - ImGui.getStyle().getItemSpacingX());
-                    ImGui.pushStyleColor(ImGuiCol.Header, 0.18f, 0.39f, 0.65f, 0.65f);
-                    ImGui.pushStyleColor(ImGuiCol.HeaderHovered, 0.22f, 0.43f, 0.68f, 0.55f);
-                    ImGui.pushStyleColor(ImGuiCol.HeaderActive, 0.23f, 0.48f, 0.76f, 0.8f);
-                    boolean clicked;
+            ImGui.pushStyleVar(ImGuiStyleVar.ItemSpacing, ReplayUI.scaleUi(4), spacing);
+            try {
+                for (int i = 0; i < cuts.size(); i++) {
+                    CutRange cut = cuts.get(i);
+                    boolean active = isSelected(scene, cut);
+                    ImGui.pushID(i);
                     try {
-                        clicked = ImGui.selectable("##SelectCut", active, rowWidth, rowHeight);
+                        float deleteWidth = Math.max(ImGui.calcTextSizeX("X") + ReplayUI.scaleUi(6), ReplayUI.scaleUi(18));
+                        float rowWidth = Math.max(1, ImGui.getContentRegionAvailX() - deleteWidth - ReplayUI.scaleUi(4));
+                        ImGui.pushStyleColor(ImGuiCol.Header, 0.18f, 0.39f, 0.65f, 0.65f);
+                        ImGui.pushStyleColor(ImGuiCol.HeaderHovered, 0.22f, 0.43f, 0.68f, 0.55f);
+                        ImGui.pushStyleColor(ImGuiCol.HeaderActive, 0.23f, 0.48f, 0.76f, 0.8f);
+                        boolean clicked;
+                        try {
+                            clicked = ImGui.selectable("##SelectCut", active, rowWidth, rowHeight);
+                        } finally {
+                            ImGui.popStyleColor(3);
+                        }
+                        float x = ImGui.getItemRectMinX(), y = ImGui.getItemRectMinY();
+                        boolean hovered = ImGui.isItemHovered();
+                        if (clicked) select(scene, cut);
+                        String full = time(cut.start()) + " - " + time(cut.end());
+                        String compact = shortTime(cut.start()) + " - " + shortTime(cut.end());
+                        String label = full;
+                        float inset = ReplayUI.scaleUi(5);
+                        float available = Math.max(0, rowWidth - inset * 2);
+                        if (ImGui.calcTextSizeX(label) > available) label = compact;
+                        if (ImGui.calcTextSizeX(label) > available) label = "Cut " + (i + 1);
+                        // Clip the label to the selection area even in very narrow windows.
+                        ImGui.pushClipRect(x, y, x + rowWidth, y + rowHeight, true);
+                        try {
+                            ImGui.getWindowDrawList().addText(x + inset, y + (rowHeight - ImGui.getTextLineHeight()) / 2,
+                                    0xFFE9E9EF, label);
+                        } finally {
+                            ImGui.popClipRect();
+                        }
+                        if (hovered) {
+                            ImGui.setTooltip(String.format(java.util.Locale.ROOT, "Cut %d: %s (%.2f s)",
+                                    i + 1, full, (cut.end() - cut.start()) / 20.0));
+                        }
+                        ImGui.sameLine();
+                        ImGui.pushStyleColor(ImGuiCol.Button, 0.35f, 0.19f, 0.20f, 0.65f);
+                        ImGui.pushStyleColor(ImGuiCol.ButtonHovered, 0.68f, 0.25f, 0.26f, 0.95f);
+                        ImGui.pushStyleColor(ImGuiCol.ButtonActive, 0.75f, 0.26f, 0.27f, 1);
+                        boolean remove;
+                        try {
+                            remove = ImGui.button("X", deleteWidth, rowHeight);
+                            if (ImGui.isItemHovered()) ImGui.setTooltip("Delete cut and restore range");
+                        } finally {
+                            ImGui.popStyleColor(3);
+                        }
+                        if (remove) {
+                            var next = new ArrayList<>(cuts);
+                            next.remove(i);
+                            change(state, scene, next, false, false);
+                            if (active) select(scene, next.isEmpty() ? null : next.get(Math.min(i, next.size() - 1)));
+                            break;
+                        }
                     } finally {
-                        ImGui.popStyleColor(3);
+                        ImGui.popID();
                     }
-                    if (clicked) select(scene, cut);
-                    float x = ImGui.getItemRectMinX(), y = ImGui.getItemRectMinY();
-                    var draw = ImGui.getWindowDrawList();
-                    float pad = ReplayUI.scaleUi(7);
-                    draw.addRectFilled(x, y + 3, x + ReplayUI.scaleUi(3), y + rowHeight - 3,
-                            active ? 0xFFFFB45C : 0xFF786252, 2);
-                    draw.addText(x + pad + 3, y + ReplayUI.scaleUi(3), 0xFFE9E9EF,
-                            time(cut.start()) + " - " + time(cut.end()));
-                    draw.addText(x + pad + 3, y + ImGui.getTextLineHeight() + ReplayUI.scaleUi(4), 0xFFB4A9A2,
-                            String.format(java.util.Locale.ROOT, "Cut %02d   /   %.2f s", i + 1, (cut.end() - cut.start()) / 20.0));
-                    ImGui.sameLine();
-                    ImGui.pushStyleColor(ImGuiCol.Button, 0.35f, 0.19f, 0.20f, 0.65f);
-                    ImGui.pushStyleColor(ImGuiCol.ButtonHovered, 0.68f, 0.25f, 0.26f, 0.95f);
-                    ImGui.pushStyleColor(ImGuiCol.ButtonActive, 0.75f, 0.26f, 0.27f, 1);
-                    boolean remove;
-                    try {
-                        remove = ImGui.button("Delete", deleteWidth, rowHeight);
-                        if (ImGui.isItemHovered()) ImGui.setTooltip("Restore this range");
-                    } finally {
-                        ImGui.popStyleColor(3);
-                    }
-                    if (remove) {
-                        var next = new ArrayList<>(cuts);
-                        next.remove(i);
-                        change(state, scene, next, false, false);
-                        if (active) select(scene, next.isEmpty() ? null : next.get(Math.min(i, next.size() - 1)));
-                        break;
-                    }
-                    ImGui.spacing();
-                } finally {
-                    ImGui.popID();
                 }
+            } finally {
+                ImGui.popStyleVar();
             }
         } finally {
             ImGui.endChild();
         }
+    }
+
+    private static String shortTime(int ticks) {
+        long seconds = Math.max(0, ticks / 20L);
+        return String.format(java.util.Locale.ROOT, "%02d:%02d", seconds / 60, seconds % 60);
     }
 
     private static String time(int ticks) {
