@@ -59,9 +59,12 @@ public final class ExportWarmup {
                     case 2 -> container.getSupportedAudioCodecs();
                 }
             } else {
+                // Initialize the native export window's static UI fields on the client thread.
+                Class.forName("com.moulberry.flashback.editor.ui.windows.StartExportWindow",
+                        true, ExportWarmup.class.getClassLoader());
                 done = true;
             }
-        } catch (LinkageError | RuntimeException error) {
+        } catch (ClassNotFoundException | LinkageError | RuntimeException error) {
             done = true;
             ToolkitClient.LOGGER.warn("Export cache preload failed; normal initialization remains available", error);
         }
