@@ -1,13 +1,15 @@
 package studio.proximac.flashbacktoolkit.cuts;
 
 import com.moulberry.flashback.Flashback;
-import com.moulberry.flashback.editor.ui.ReplayUI;
 import com.moulberry.flashback.editor.ui.ImGuiHelper;
+import com.moulberry.flashback.editor.ui.ReplayUI;
 import com.moulberry.flashback.state.EditorScene;
+import com.moulberry.flashback.state.EditorState;
 import com.moulberry.flashback.state.EditorStateManager;
 import imgui.moulberry90.ImGui;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -16,8 +18,8 @@ import java.util.WeakHashMap;
 public final class CutEditor {
     private static boolean open;
     private static volatile boolean preview = true;
-    private static EditorScene markedScene;
-    private static final int[] start = {-1}, end = {-1};
+    private static EditorScene selectedScene;
+    private static CutRange selected;
     private static final Map<EditorScene, History> histories = new WeakHashMap<>();
 
     private static final class History {
@@ -29,6 +31,41 @@ public final class CutEditor {
 
     public static void open() { open = true; }
     public static boolean previewEnabled() { return preview; }
+
+    public static void select(EditorScene scene, CutRange cut) {
+        selectedScene = scene;
+        selected = cut;
+    }
+
+    public static boolean isSelected(EditorScene scene, CutRange cut) {
+        return selectedScene == scene && cut.equals(selected);
+    }
+
+    /** Add a two-second cut centered on the current playhead, or select an existing cut there. */
+    public static void addAtPlayhead() {
+        var replay = Flashback.getReplayServer();
+        var state = EditorStateManager.getCurrent();
+        if (replay == null || state == null || Flashback.isExporting()) return;
+        int tick = replay.getReplayTick(), total = replay.getTotalReplayTicks();
+        long stamp = state.acquireWrite();
+        try {
+            var scene = state.getCurrentScene(stamp);
+            var cuts = ((CutSceneAccess) scene).toolkit$getCuts();
+            CutRange cut = CutRanges.aroundPlayhead(cuts, tick, total, 20);
+            if (cut == null) {
+                ReplayUI.setInfoOverlayShort("No space for another cut here");
+                return;
+            }
+            if (!cuts.contains(cut)) {
+                var next = new ArrayList<>(cuts);
+                next.add(cut);
+                changeLocked(state, scene, CutRanges.normalize(next, total), false, false);
+            }
+            select(scene, cut);
+        } finally {
+            state.release(stamp);
+        }
+    }
 
     public static void render() {
         if (!open) return;
@@ -44,9 +81,8 @@ public final class CutEditor {
         } finally {
             state.release(stamp);
         }
-        if (markedScene != scene) {
-            markedScene = scene;
-            start[0] = end[0] = -1;
+        if (selectedScene != scene || (selected != null && !cuts.contains(selected))) {
+            select(scene, null);
         }
         int tick = replay.getReplayTick();
         int total = replay.getTotalReplayTicks();
@@ -55,41 +91,42 @@ public final class CutEditor {
             if (!visible) return;
             ImGui.text("Scene: " + (scene.name == null ? "Unnamed" : scene.name));
             ImGui.text("Playhead: " + tick + " ticks");
-            if (ImGui.button("Mark cut start")) { start[0] = tick; end[0] = -1; }
-            ImGui.sameLine();
-            if (ImGui.button("Mark cut end")) end[0] = tick;
-            ImGuiHelper.inputInt("Start tick", start);
-            ImGuiHelper.inputInt("End tick", end);
-            if (ImGui.button("Add cut")) {
-                if (start[0] >= 0 && end[0] > start[0] && end[0] <= total) {
-                    var next = new java.util.ArrayList<>(cuts);
-                    next.add(new CutRange(start[0], end[0]));
-                    change(state, scene, CutRanges.normalize(next, total), false, false);
-                    start[0] = end[0] = -1;
-                } else {
-                    ReplayUI.setInfoOverlayShort("Choose a valid start and end within the replay");
-                }
-            }
+            if (ImGui.button("Add cut at playhead")) addAtPlayhead();
+            ImGui.textWrapped("Drag the handles on the timeline to adjust each cut. Move the playhead and add another cut anywhere.");
             if (ImGui.checkbox("Skip cuts during playback", preview)) preview = !preview;
-            ImGui.textWrapped("Exports always omit marked ranges. Paused seeking can inspect the original footage.");
             ImGui.separator();
-            History history = histories.computeIfAbsent(scene, ignored -> new History());
             if (ImGui.button("Undo cut")) change(state, scene, null, true, false);
             ImGui.sameLine();
             if (ImGui.button("Redo cut")) change(state, scene, null, false, true);
             for (int i = 0; i < cuts.size(); i++) {
                 CutRange cut = cuts.get(i);
                 ImGui.pushID(i);
-                ImGui.text(cut.start() + " – " + cut.end() + " ticks");
+                if (ImGui.button(isSelected(scene, cut) ? "Selected" : "Select")) select(scene, cut);
                 ImGui.sameLine();
-                if (ImGui.smallButton("Remove")) {
-                    var next = new java.util.ArrayList<>(cuts);
-                    next.remove(i);
-                    change(state, scene, next, false, false);
-                    ImGui.popID();
-                    break;
-                }
+                ImGui.text(String.format("%.2f–%.2f s", cut.start() / 20f, cut.end() / 20f));
                 ImGui.popID();
+            }
+            if (selectedScene == scene && selected != null && cuts.contains(selected)) {
+                ImGui.separator();
+                if (ImGui.button("Remove selected cut")) {
+                    var next = new ArrayList<>(cuts);
+                    next.remove(selected);
+                    change(state, scene, next, false, false);
+                    select(scene, null);
+                } else if (ImGui.collapsingHeader("Advanced tick controls")) {
+                    int[] start = {selected.start()}, end = {selected.end()};
+                    ImGuiHelper.inputInt("Start tick", start);
+                    ImGuiHelper.inputInt("End tick", end);
+                    if (ImGui.button("Apply bounds") && start[0] >= 0 && end[0] > start[0] && end[0] <= total) {
+                        var next = new ArrayList<>(cuts);
+                        next.remove(selected);
+                        CutRange replacement = new CutRange(start[0], end[0]);
+                        next.add(replacement);
+                        var normalized = CutRanges.normalize(next, total);
+                        change(state, scene, normalized, false, false);
+                        select(scene, normalized.stream().filter(r -> r.contains(start[0])).findFirst().orElse(null));
+                    }
+                }
             }
             if (ImGui.button("Close")) open = false;
         } finally {
@@ -97,39 +134,39 @@ public final class CutEditor {
         }
     }
 
-    private static void change(com.moulberry.flashback.state.EditorState state, EditorScene scene,
-                               List<CutRange> replacement, boolean undo, boolean redo) {
+    private static void change(EditorState state, EditorScene scene, List<CutRange> replacement,
+                               boolean undo, boolean redo) {
         long stamp = state.acquireWrite();
         try {
-            if (state.getCurrentScene(stamp) != scene) return;
-            var access = (CutSceneAccess) scene;
-            var history = histories.computeIfAbsent(scene, ignored -> new History());
-            var current = List.copyOf(access.toolkit$getCuts());
-            List<CutRange> next;
-            if (undo) {
-                if (history.undo.isEmpty()) return;
-                next = history.undo.removeLast();
-                history.redo.addLast(current);
-            } else if (redo) {
-                if (history.redo.isEmpty()) return;
-                next = history.redo.removeLast();
-                history.undo.addLast(current);
-            } else {
-                if (current.equals(replacement)) return;
-                history.undo.addLast(current);
-                if (history.undo.size() > 256) history.undo.removeFirst();
-                history.redo.clear();
-                next = replacement;
-            }
-            access.toolkit$setCuts(next);
-            state.markDirty();
+            if (state.getCurrentScene(stamp) == scene) changeLocked(state, scene, replacement, undo, redo);
         } finally {
             state.release(stamp);
         }
     }
 
-    public static CutRange pendingRange(EditorScene scene) {
-        return markedScene == scene && start[0] >= 0 && end[0] > start[0]
-                ? new CutRange(start[0], end[0]) : null;
+    /** Called with the scene write lock held, including by the timeline drag handler. */
+    public static void changeLocked(EditorState state, EditorScene scene, List<CutRange> replacement,
+                                    boolean undo, boolean redo) {
+        var access = (CutSceneAccess) scene;
+        var history = histories.computeIfAbsent(scene, ignored -> new History());
+        var current = List.copyOf(access.toolkit$getCuts());
+        List<CutRange> next;
+        if (undo) {
+            if (history.undo.isEmpty()) return;
+            next = history.undo.removeLast();
+            history.redo.addLast(current);
+        } else if (redo) {
+            if (history.redo.isEmpty()) return;
+            next = history.redo.removeLast();
+            history.undo.addLast(current);
+        } else {
+            if (current.equals(replacement)) return;
+            history.undo.addLast(current);
+            if (history.undo.size() > 256) history.undo.removeFirst();
+            history.redo.clear();
+            next = replacement;
+        }
+        access.toolkit$setCuts(next);
+        state.markDirty();
     }
 }

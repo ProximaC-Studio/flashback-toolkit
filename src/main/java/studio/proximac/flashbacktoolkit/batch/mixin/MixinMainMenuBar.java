@@ -21,6 +21,7 @@ public class MixinMainMenuBar {
 
     @Inject(method = "renderInner", at = @At("TAIL"))
     private static void flashback_toolkit$addQueueAllScenesButton(CallbackInfo ci) {
+        if (ImGui.menuItem("Add cut at playhead")) CutEditor.addAtPlayhead();
         if (ImGui.menuItem("Replay cuts...")) CutEditor.open();
         if (ImGui.menuItem("Split all audio at playhead")) AudioTimelineActions.splitAtPlayhead();
         if (ImGui.menuItem("Toolkit framing guides")) FramingGuides.toggleWindow();
