@@ -7,6 +7,10 @@ import com.moulberry.flashback.state.EditorScene;
 import com.moulberry.flashback.state.EditorState;
 import com.moulberry.flashback.state.EditorStateManager;
 import imgui.moulberry90.ImGui;
+import imgui.moulberry90.flag.ImGuiCol;
+import imgui.moulberry90.flag.ImGuiCond;
+import imgui.moulberry90.flag.ImGuiStyleVar;
+import imgui.moulberry90.type.ImBoolean;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -16,7 +20,7 @@ import java.util.WeakHashMap;
 
 /** Source-tick cut controls. The original replay and its keyframes remain untouched. */
 public final class CutEditor {
-    private static boolean open;
+    private static final ImBoolean open = new ImBoolean(false);
     private static volatile boolean preview = true;
     private static EditorScene selectedScene;
     private static CutRange selected;
@@ -30,7 +34,7 @@ public final class CutEditor {
 
     private CutEditor() {}
 
-    public static void open() { open = true; }
+    public static void open() { open.set(true); }
     public static boolean previewEnabled() { return preview; }
 
     public static void select(EditorScene scene, CutRange cut) {
@@ -73,7 +77,7 @@ public final class CutEditor {
     }
 
     public static void render() {
-        if (!open) return;
+        if (!open.get()) return;
         var replay = Flashback.getReplayServer();
         var state = EditorStateManager.getCurrent();
         if (replay == null || state == null || Flashback.isExporting()) return;
@@ -91,34 +95,34 @@ public final class CutEditor {
         }
         int tick = replay.getReplayTick();
         int total = replay.getTotalReplayTicks();
-        boolean visible = ImGui.begin("Replay cuts");
+        ImGui.setNextWindowSize(ReplayUI.scaleUi(390), ReplayUI.scaleUi(420), ImGuiCond.FirstUseEver);
+        ImGui.setNextWindowSizeConstraints(ReplayUI.scaleUi(330), ReplayUI.scaleUi(280), 10000, 10000);
+        boolean visible = ImGui.begin("Replay cuts", open);
         try {
             if (!visible) return;
-            ImGui.text("Scene: " + (scene.name == null ? "Unnamed" : scene.name));
-            ImGui.text("Playhead: " + tick + " ticks");
-            if (ImGui.button("Add cut at playhead")) addAtPlayhead();
-            ImGui.textWrapped("Drag the handles on the timeline to adjust each cut. Move the playhead and add another cut anywhere.");
-            if (ImGui.checkbox("Skip cuts during playback", preview)) preview = !preview;
-            ImGui.separator();
-            if (ImGui.button("Undo cut")) change(state, scene, null, true, false);
-            ImGui.sameLine();
-            if (ImGui.button("Redo cut")) change(state, scene, null, false, true);
-            for (int i = 0; i < cuts.size(); i++) {
-                CutRange cut = cuts.get(i);
-                ImGui.pushID(i);
-                if (ImGui.button(isSelected(scene, cut) ? "Selected" : "Select")) select(scene, cut);
+            ImGui.pushStyleVar(ImGuiStyleVar.ItemSpacing, ReplayUI.scaleUi(8), ReplayUI.scaleUi(8));
+            try {
+                ImGui.textDisabled(scene.name == null ? "Unnamed scene" : scene.name);
+                ImGui.text(String.format(java.util.Locale.ROOT, "Playhead  %s", time(tick)));
+                if (ImGui.button("Add cut at playhead", ImGui.getContentRegionAvailX(), ReplayUI.scaleUi(28))) {
+                    addAtPlayhead();
+                }
+                if (ImGui.checkbox("Skip cuts during playback", preview)) preview = !preview;
+
+                ImGui.separatorText("Cuts (" + cuts.size() + ")");
+                renderList(state, scene, cuts);
+
+                History history = histories.computeIfAbsent(scene, ignored -> new History());
+                ImGui.beginDisabled(history.undo.isEmpty());
+                if (ImGui.button("Undo")) change(state, scene, null, true, false);
+                ImGui.endDisabled();
                 ImGui.sameLine();
-                ImGui.text(String.format("%.2f–%.2f s", cut.start() / 20f, cut.end() / 20f));
-                ImGui.popID();
-            }
-            if (selectedScene == scene && selected != null && cuts.contains(selected)) {
-                ImGui.separator();
-                if (ImGui.button("Remove selected cut")) {
-                    var next = new ArrayList<>(cuts);
-                    next.remove(selected);
-                    change(state, scene, next, false, false);
-                    select(scene, null);
-                } else if (ImGui.collapsingHeader("Advanced tick controls")) {
+                ImGui.beginDisabled(history.redo.isEmpty());
+                if (ImGui.button("Redo")) change(state, scene, null, false, true);
+                ImGui.endDisabled();
+
+                if (selectedScene == scene && selected != null && cuts.contains(selected)
+                        && ImGui.collapsingHeader("Advanced tick controls")) {
                     ImGuiHelper.inputInt("Start tick", editStart);
                     ImGuiHelper.inputInt("End tick", editEnd);
                     if (ImGui.button("Apply bounds") && editStart[0] >= 0 && editEnd[0] > editStart[0] && editEnd[0] <= total) {
@@ -131,11 +135,85 @@ public final class CutEditor {
                         select(scene, normalized.stream().filter(r -> r.contains(editStart[0])).findFirst().orElse(null));
                     }
                 }
+            } finally {
+                ImGui.popStyleVar();
             }
-            if (ImGui.button("Close")) open = false;
         } finally {
             ImGui.end();
         }
+    }
+
+    private static void renderList(EditorState state, EditorScene scene, List<CutRange> cuts) {
+        float height = Math.max(ReplayUI.scaleUi(105), Math.min(ReplayUI.scaleUi(235),
+                ImGui.getContentRegionAvailY() - ReplayUI.scaleUi(85)));
+        boolean visible = ImGui.beginChild("##CutList", 0, height, true);
+        try {
+            if (!visible) return;
+            if (cuts.isEmpty()) {
+                ImGui.spacing();
+                ImGui.textDisabled("No cuts yet");
+                ImGui.textWrapped("Move the playhead to a section and add a cut. Drag its timeline handles to adjust the bounds.");
+                return;
+            }
+            for (int i = 0; i < cuts.size(); i++) {
+                CutRange cut = cuts.get(i);
+                boolean active = isSelected(scene, cut);
+                ImGui.pushID(i);
+                try {
+                    float deleteWidth = ReplayUI.scaleUi(64);
+                    float rowHeight = ImGui.getTextLineHeight() * 2 + ReplayUI.scaleUi(12);
+                    float rowWidth = Math.max(1, ImGui.getContentRegionAvailX() - deleteWidth - ImGui.getStyle().getItemSpacingX());
+                    ImGui.pushStyleColor(ImGuiCol.Header, 0.18f, 0.39f, 0.65f, 0.65f);
+                    ImGui.pushStyleColor(ImGuiCol.HeaderHovered, 0.22f, 0.43f, 0.68f, 0.55f);
+                    ImGui.pushStyleColor(ImGuiCol.HeaderActive, 0.23f, 0.48f, 0.76f, 0.8f);
+                    boolean clicked;
+                    try {
+                        clicked = ImGui.selectable("##SelectCut", active, rowWidth, rowHeight);
+                    } finally {
+                        ImGui.popStyleColor(3);
+                    }
+                    if (clicked) select(scene, cut);
+                    float x = ImGui.getItemRectMinX(), y = ImGui.getItemRectMinY();
+                    var draw = ImGui.getWindowDrawList();
+                    float pad = ReplayUI.scaleUi(7);
+                    draw.addRectFilled(x, y + 3, x + ReplayUI.scaleUi(3), y + rowHeight - 3,
+                            active ? 0xFFFFB45C : 0xFF786252, 2);
+                    draw.addText(x + pad + 3, y + ReplayUI.scaleUi(3), 0xFFE9E9EF,
+                            time(cut.start()) + " - " + time(cut.end()));
+                    draw.addText(x + pad + 3, y + ImGui.getTextLineHeight() + ReplayUI.scaleUi(4), 0xFFB4A9A2,
+                            String.format(java.util.Locale.ROOT, "Cut %02d   /   %.2f s", i + 1, (cut.end() - cut.start()) / 20.0));
+                    ImGui.sameLine();
+                    ImGui.pushStyleColor(ImGuiCol.Button, 0.35f, 0.19f, 0.20f, 0.65f);
+                    ImGui.pushStyleColor(ImGuiCol.ButtonHovered, 0.68f, 0.25f, 0.26f, 0.95f);
+                    ImGui.pushStyleColor(ImGuiCol.ButtonActive, 0.75f, 0.26f, 0.27f, 1);
+                    boolean remove;
+                    try {
+                        remove = ImGui.button("Delete", deleteWidth, rowHeight);
+                        if (ImGui.isItemHovered()) ImGui.setTooltip("Restore this range");
+                    } finally {
+                        ImGui.popStyleColor(3);
+                    }
+                    if (remove) {
+                        var next = new ArrayList<>(cuts);
+                        next.remove(i);
+                        change(state, scene, next, false, false);
+                        if (active) select(scene, next.isEmpty() ? null : next.get(Math.min(i, next.size() - 1)));
+                        break;
+                    }
+                    ImGui.spacing();
+                } finally {
+                    ImGui.popID();
+                }
+            }
+        } finally {
+            ImGui.endChild();
+        }
+    }
+
+    private static String time(int ticks) {
+        long hundredths = Math.max(0L, (long) ticks * 5);
+        return String.format(java.util.Locale.ROOT, "%02d:%02d.%02d",
+                hundredths / 6000, (hundredths / 100) % 60, hundredths % 100);
     }
 
     private static void change(EditorState state, EditorScene scene, List<CutRange> replacement,
