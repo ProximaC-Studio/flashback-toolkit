@@ -6,7 +6,7 @@ The experimental converter creates a new singleplayer world in the Minecraft `sa
 
 1. Open a replay, view the dimension you want to export, pause playback and finish any video export.
 2. Open **Recording to world...** in the replay editor.
-3. Leave **Scan entire recording** enabled to collect that dimension over the full replay. Turn it off to export the current snapshot instead.
+3. Choose **Export current snapshot** for the current tick, or **Scan and export world** to collect chunks across the replay.
 4. Choose terrain, seed, game mode, initial time and weather, entity options, difficulty and game rules.
 5. Select **Scan and export world** or **Export snapshot**. Keep the replay open and paused during the scan. Progress appears in the window. **Cancel scan** stops the scan without publishing a world.
 6. After the success notification, return to the title screen and open the new world in Singleplayer.

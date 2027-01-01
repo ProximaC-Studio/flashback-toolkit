@@ -47,6 +47,8 @@ public final class WorldScan {
     private int lastCompleted;
     private CompletableFuture<Void> writing = CompletableFuture.completedFuture(null);
     private volatile boolean cancelled;
+    private volatile boolean exportCollected;
+    private volatile int collectedChunks;
     private volatile boolean finishing;
     private volatile long lastProgress = System.nanoTime();
     private static volatile String status = "";
@@ -90,6 +92,18 @@ public final class WorldScan {
     }
 
     public static boolean running() { return active != null; }
+    public static boolean isScanning(ReplayServer replay) {
+        var scan = active;
+        return scan != null && scan.replay == replay && !scan.finishing;
+    }
+    static boolean canExportCollected() {
+        var scan = active;
+        return scan != null && !scan.finishing && scan.collectedChunks > 0;
+    }
+    static void exportCollected() {
+        var scan = active;
+        if (scan != null && !scan.finishing && scan.collectedChunks > 0) scan.exportCollected = true;
+    }
     public static String status() { return status; }
     static void cancel() {
         var scan = active;
@@ -150,7 +164,7 @@ public final class WorldScan {
         if (scan.finishing) return;
         try {
             if (scan.cancelled || !replay.replayPaused || Flashback.isExporting()) {
-                scan.abort(new IllegalStateException("Recording scan cancelled."), true);
+                scan.abort(new java.util.concurrent.CancellationException("Recording scan cancelled."), true);
                 return;
             }
             if (replay.jumpToTick() >= 0) return;
@@ -181,9 +195,10 @@ public final class WorldScan {
             }
             if (scan.phase == Phase.REWIND) scan.phase = Phase.SCAN;
             scan.lastCompleted = currentTick;
+            scan.collectedChunks = scan.recorded.size();
             scan.lastProgress = System.nanoTime();
             status = "Scanning tick " + currentTick + " / " + scan.total + " · " + scan.recorded.size() + " chunks";
-            if (currentTick >= scan.total) {
+            if (currentTick >= scan.total || (scan.exportCollected && scan.collectedChunks > 0)) {
                 scan.finish();
             } else {
                 scan.requested = Math.min(scan.total, currentTick + STEP);
@@ -233,8 +248,12 @@ public final class WorldScan {
             replay.replayPaused = true;
             replay.goToReplayTick(originalTick);
         }
-        status = "World scan stopped: " + (error.getMessage() == null ? error.getClass().getSimpleName() : error.getMessage());
-        ToolkitClient.LOGGER.warn("World scan stopped", error);
+        if (error instanceof java.util.concurrent.CancellationException) {
+            status = "Scan cancelled. No world was saved. You can export a snapshot or start another scan.";
+        } else {
+            status = "World scan stopped: " + (error.getMessage() == null ? error.getClass().getSimpleName() : error.getMessage());
+            ToolkitClient.LOGGER.warn("World scan stopped", error);
+        }
         WorldConverter.notifyClient(status);
         writing.whenCompleteAsync((unused, failure) -> {
             cleanup(staging);
@@ -251,8 +270,9 @@ public final class WorldScan {
         if (closed || timeout || scan.cancelled) {
             synchronized (scan) {
                 if (scan.finishing) return;
-                scan.abort(new IllegalStateException(closed ? "Replay closed."
-                        : scan.cancelled ? "Recording scan cancelled." : "Replay scan timed out."), !closed);
+                scan.abort(closed ? new IllegalStateException("Replay closed.")
+                        : scan.cancelled ? new java.util.concurrent.CancellationException("Recording scan cancelled.")
+                        : new IllegalStateException("Replay scan timed out."), !closed);
             }
         }
     }

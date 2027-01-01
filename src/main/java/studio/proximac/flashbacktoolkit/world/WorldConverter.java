@@ -47,10 +47,8 @@ public final class WorldConverter {
                 ImGuiWindowFlags.AlwaysAutoResize)) {
             ImGui.textUnformatted("Export the viewed dimension as a new overworld.");
             ImGui.textUnformatted("Only the selected dimension is exported as an overworld.");
-            if (ImGui.checkbox("Scan entire recording", fullRecording)) fullRecording = !fullRecording;
-            ImGui.textWrapped(fullRecording
-                    ? "Collects chunks as the replay advances. Keep the replay open and paused."
-                    : "Exports chunks available at the current tick.");
+            ImGui.textWrapped("A full scan seeks through the replay to collect chunks from different places.");
+            ImGui.textWrapped("A snapshot exports only the terrain at the current tick.");
             ImGui.textWrapped("Entities use their last observed state. Player and NPC markers do not preserve skins.");
             ImGui.textUnformatted("New terrain uses the selected seed. Recorded blocks stay unchanged.");
             if (ImGui.beginCombo("World type", terrain.label())) {
@@ -71,8 +69,21 @@ public final class WorldConverter {
             if (!ready && !busy && !scanning) ImGui.textUnformatted("Pause the replay and check settings before exporting.");
             String message = scanLaunched ? WorldScan.status() : status;
             if (!message.isEmpty()) ImGui.textWrapped(message);
-            if (ready && ImGui.button(fullRecording ? "Scan and export world" : "Export snapshot")) start();
-            if (scanning && ImGui.button("Cancel scan")) WorldScan.cancel();
+            if (ready && ImGui.button("Export current snapshot")) {
+                fullRecording = false;
+                start();
+            }
+            if (ready) {
+                ImGui.sameLine();
+                if (ImGui.button("Scan and export world")) {
+                    fullRecording = true;
+                    start();
+                }
+            }
+            if (scanning) {
+                if (WorldScan.canExportCollected() && ImGui.button("Export collected chunks")) WorldScan.exportCollected();
+                if (ImGui.button("Cancel scan")) WorldScan.cancel();
+            }
             ImGui.sameLine();
             if (ImGui.button("Close")) {
                 visible = false;

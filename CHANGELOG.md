@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0-alpha.3
+
+- Resume scan progress checks even when Flashback is already at the requested tick.
+- Allow exporting the current snapshot or collected chunks directly.
+
 ## 0.4.0-alpha.2
 
 - Fix full-recording scans stopping on Flashback’s intermediate seek ticks.
