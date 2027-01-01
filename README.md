@@ -12,7 +12,7 @@ The development build requires Java 21, Fabric Loader 0.19.5 or later, Fabric AP
 
 ### Audio editing
 
-Select an imported audio keyframe in the Flashback timeline to edit its volume, source start and end, and fade durations. Volume ranges from 0 to 2, with 1 representing the original level. Times are in seconds. A source end of 0 uses the end of the file. The source file remains unchanged.
+Select an imported audio keyframe in the Flashback timeline to edit its volume, source start and end, and fade durations with sliders styled like Flashback’s FOV control. Volume ranges from 0 to 2, with 1 representing the original level. Times are in seconds. The source end slider shows the effective end of the file by default. The source file remains unchanged.
 
 Use **Split all audio at playhead** in the replay editor menu bar to split each enabled audio track that has a clip spanning the playhead. Flashback's undo and redo history handles the split. Move keyframes using the native timeline controls and adjust source times in the keyframe editor.
 
