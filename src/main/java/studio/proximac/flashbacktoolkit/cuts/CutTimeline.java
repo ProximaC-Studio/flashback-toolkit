@@ -74,8 +74,12 @@ public final class CutTimeline {
         if (right < minX || left > maxX || right <= left) return;
         boolean selected = CutEditor.isSelected(scene, cut) || (drag != null && drag.scene == scene && drag.cut.equals(cut));
         float a = Math.max(minX, left), b = Math.min(maxX, right);
-        int fill = selected ? 0x80538DFF : 0x663B4DDF;
-        int line = selected ? 0xFF75B9FF : 0xFF5368FF;
+        int fill = cut.mode() == CutMode.VIDEO_ONLY
+                ? (selected ? 0x8058C58A : 0x66449B69)
+                : (selected ? 0x80538DFF : 0x663B4DDF);
+        int line = cut.mode() == CutMode.VIDEO_ONLY
+                ? (selected ? 0xFF86E5AB : 0xFF60B882)
+                : (selected ? 0xFF75B9FF : 0xFF5368FF);
         draw.addRectFilled(a, top, b, bottom, fill);
         draw.addLine(a, top, b, top, line, 2);
         draw.addLine(a, bottom, b, bottom, line, 2);

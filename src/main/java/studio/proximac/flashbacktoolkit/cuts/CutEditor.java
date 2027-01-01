@@ -107,7 +107,7 @@ public final class CutEditor {
                 if (ImGui.button("Add cut at playhead", ImGui.getContentRegionAvailX(), ReplayUI.scaleUi(28))) {
                     addAtPlayhead();
                 }
-                if (ImGui.checkbox("Skip cuts during playback", preview)) preview = !preview;
+                if (ImGui.checkbox("Skip hard cuts during playback", preview)) preview = !preview;
 
                 ImGui.separatorText("Cuts (" + cuts.size() + ")");
                 renderList(state, scene, cuts);
@@ -121,6 +121,19 @@ public final class CutEditor {
                 if (ImGui.button("Redo")) change(state, scene, null, false, true);
                 ImGui.endDisabled();
 
+                if (selectedScene == scene && selected != null && cuts.contains(selected)) {
+                    ImGui.separatorText("Selected cut mode");
+                    if (ImGui.radioButton("Hard cut", selected.mode() == CutMode.HARD)) {
+                        setMode(state, scene, cuts, CutMode.HARD);
+                        return;
+                    }
+                    ImGui.sameLine();
+                    if (ImGui.radioButton("Video only", selected.mode() == CutMode.VIDEO_ONLY)) {
+                        setMode(state, scene, cuts, CutMode.VIDEO_ONLY);
+                        return;
+                    }
+                }
+
                 if (selectedScene == scene && selected != null && cuts.contains(selected)
                         && ImGui.collapsingHeader("Advanced tick controls")) {
                     ImGuiHelper.inputInt("Start tick", editStart);
@@ -128,7 +141,7 @@ public final class CutEditor {
                     if (ImGui.button("Apply bounds") && editStart[0] >= 0 && editEnd[0] > editStart[0] && editEnd[0] <= total) {
                         var next = new ArrayList<>(cuts);
                         next.remove(selected);
-                        CutRange replacement = new CutRange(editStart[0], editEnd[0]);
+                        CutRange replacement = new CutRange(editStart[0], editEnd[0], selected.mode());
                         next.add(replacement);
                         var normalized = CutRanges.normalize(next, total);
                         change(state, scene, normalized, false, false);
@@ -194,7 +207,8 @@ public final class CutEditor {
                         }
                         if (hovered) {
                             ImGui.setTooltip(String.format(java.util.Locale.ROOT, "Cut %d: %s (%.2f s)",
-                                    i + 1, full, (cut.end() - cut.start()) / 20.0));
+                                    i + 1, full, (cut.end() - cut.start()) / 20.0) + "\n"
+                                    + (cut.mode() == CutMode.HARD ? "Hard cut" : "Video only"));
                         }
                         ImGui.sameLine();
                         ImGui.pushStyleColor(ImGuiCol.Button, 0.35f, 0.19f, 0.20f, 0.65f);
@@ -224,6 +238,17 @@ public final class CutEditor {
         } finally {
             ImGui.endChild();
         }
+    }
+
+    private static void setMode(EditorState state, EditorScene scene, List<CutRange> cuts, CutMode mode) {
+        if (selected == null || selected.mode() == mode) return;
+        var replacement = new CutRange(selected.start(), selected.end(), mode);
+        var next = new ArrayList<>(cuts);
+        int index = next.indexOf(selected);
+        if (index < 0) return;
+        next.set(index, replacement);
+        change(state, scene, next, false, false);
+        select(scene, replacement);
     }
 
     private static String shortTime(int ticks) {

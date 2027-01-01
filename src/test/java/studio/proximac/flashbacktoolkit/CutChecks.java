@@ -2,6 +2,7 @@ package studio.proximac.flashbacktoolkit;
 
 import studio.proximac.flashbacktoolkit.cuts.CutFrameClock;
 import studio.proximac.flashbacktoolkit.cuts.CutRange;
+import studio.proximac.flashbacktoolkit.cuts.CutMode;
 import studio.proximac.flashbacktoolkit.cuts.CutRanges;
 
 import java.util.List;
@@ -27,6 +28,20 @@ public final class CutChecks {
                 || !new CutRange(100, 101).equals(CutRanges.resize(existing, existing.getLast(), false, 0, 200))
                 || !new CutRange(40, 99).equals(CutRanges.resize(existing, existing.getFirst(), false, 200, 200))) {
             throw new AssertionError("Cut handle limits");
+        }
+        var video = new CutRange(10, 20, CutMode.VIDEO_ONLY);
+        var hard = new CutRange(20, 30, CutMode.HARD);
+        var mixed = CutRanges.normalize(List.of(video, hard), 50);
+        if (!mixed.equals(List.of(video, hard))
+                || CutRanges.nextPlaybackTick(mixed, 15) != 15
+                || CutRanges.nextPlaybackTick(mixed, 20) != 30
+                || CutRanges.nextRetained(mixed, 15) != 30
+                || !CutRanges.resize(mixed, video, true, 5, 50).equals(new CutRange(5, 20, CutMode.VIDEO_ONLY))) {
+            throw new AssertionError("Cut modes must survive editing and differ in playback");
+        }
+        var overlap = CutRanges.normalize(List.of(video, new CutRange(15, 25)), 50);
+        if (!overlap.equals(List.of(video, new CutRange(20, 25)))) {
+            throw new AssertionError("Mixed mode overlap: " + overlap);
         }
         var frames = java.util.stream.IntStream.range(0, 16)
                 .mapToObj(i -> new CutFrameClock.Frame(i, i, false)).toList();

@@ -21,7 +21,7 @@ public final class CutPreview {
         int next;
         try {
             var scene = state.getCurrentScene(stamp);
-            next = CutRanges.nextRetained(((CutSceneAccess) scene).toolkit$getCuts(), tick);
+            next = CutRanges.nextPlaybackTick(((CutSceneAccess) scene).toolkit$getCuts(), tick);
         } finally {
             state.release(stamp);
         }
