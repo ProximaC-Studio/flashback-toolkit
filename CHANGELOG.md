@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0-alpha.3 — Unreleased
+
+- Fix snapshot lookup for custom replay dimensions by exporting the viewed dimension into the new world’s overworld.
+- Show export success and failure notifications in the replay editor.
+
 ## 0.3.0-alpha.2 — Unreleased
 
 - Begin Phase 6 with an experimental paused-replay overworld snapshot exporter. In-game verification is pending.

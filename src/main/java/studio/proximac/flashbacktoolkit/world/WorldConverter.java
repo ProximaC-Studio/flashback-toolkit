@@ -2,6 +2,7 @@ package studio.proximac.flashbacktoolkit.world;
 
 import com.moulberry.flashback.Flashback;
 import com.moulberry.flashback.editor.ui.ImGuiHelper;
+import com.moulberry.flashback.editor.ui.ReplayUI;
 import imgui.moulberry90.ImGui;
 import imgui.moulberry90.flag.ImGuiWindowFlags;
 import net.minecraft.client.Minecraft;
@@ -41,8 +42,8 @@ public final class WorldConverter {
     private static void modal() {
         if (ImGuiHelper.beginPopupModalCloseable("Recording to world (experimental)###ToolkitWorldConverter",
                 ImGuiWindowFlags.AlwaysAutoResize)) {
-            ImGui.textUnformatted("Export the paused replay's loaded overworld terrain.");
-            ImGui.textUnformatted("Only recorded chunks currently available are included.");
+            ImGui.textUnformatted("Export the viewed dimension as a new overworld.");
+            ImGui.textUnformatted("Only recorded chunks in this dimension are included.");
             ImGui.textUnformatted("Entities, other dimensions and server data are not included.");
             ImGui.textUnformatted("Unrecorded terrain will generate with seed 0.");
             ImGui.textUnformatted("A new world is written to the Minecraft saves folder.");
@@ -65,34 +66,50 @@ public final class WorldConverter {
     private static void start() {
         var replay = Flashback.getReplayServer();
         if (replay == null || busy) return;
-        var gameDirectory = Minecraft.getInstance().gameDirectory.toPath();
+        var minecraft = Minecraft.getInstance();
+        if (minecraft.level == null) {
+            fail(new IllegalStateException("No replay dimension is visible."));
+            return;
+        }
+        var dimension = minecraft.level.dimension();
+        var gameDirectory = minecraft.gameDirectory.toPath();
         String name = "Flashback-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"));
         busy = true;
         status = "Capturing recorded chunks...";
-        replay.executeIfPossible(() -> {
-            try {
-                var snapshot = WorldSnapshot.capture(replay, name);
-                status = "Writing " + snapshot.chunks().size() + " chunks...";
-                CompletableFuture.runAsync(() -> {
-                    try {
-                        var path = WorldSnapshotWriter.write(gameDirectory, name, snapshot);
-                        status = "Saved " + snapshot.chunks().size() + " chunks at " + path
-                                + (snapshot.unavailable() > 0 ? " (" + snapshot.unavailable() + " unavailable)" : "");
-                    } catch (Exception e) {
-                        fail(e);
-                    } finally {
-                        busy = false;
-                    }
-                });
-            } catch (Exception | LinkageError e) {
-                fail(e);
-                busy = false;
-            }
-        });
+        try {
+            replay.executeIfPossible(() -> {
+                try {
+                    var snapshot = WorldSnapshot.capture(replay, dimension, name);
+                    status = "Writing " + snapshot.chunks().size() + " chunks...";
+                    CompletableFuture.runAsync(() -> {
+                        try {
+                            var path = WorldSnapshotWriter.write(gameDirectory, name, snapshot);
+                            status = "Saved " + snapshot.chunks().size() + " chunks at " + path;
+                            notifyClient("World snapshot saved: " + path.getFileName());
+                        } catch (Exception e) {
+                            fail(e);
+                        } finally {
+                            busy = false;
+                        }
+                    });
+                } catch (Exception | LinkageError e) {
+                    fail(e);
+                    busy = false;
+                }
+            });
+        } catch (RuntimeException e) {
+            fail(e);
+            busy = false;
+        }
+    }
+
+    private static void notifyClient(String message) {
+        Minecraft.getInstance().execute(() -> ReplayUI.setInfoOverlayShort(message));
     }
 
     private static void fail(Throwable error) {
         ToolkitClient.LOGGER.error("Recording to world export failed", error);
         status = "Export failed: " + (error.getMessage() == null ? error.getClass().getSimpleName() : error.getMessage());
+        notifyClient(status);
     }
 }

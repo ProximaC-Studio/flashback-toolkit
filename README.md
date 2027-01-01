@@ -48,7 +48,7 @@ Open **Replay cuts...** to mark ranges to omit. The original recording and keyfr
 
 ### Recording to world (experimental)
 
-Use **Recording to world...** while the replay is paused to export available overworld chunks at the current tick into a new singleplayer world. Entities and other dimensions are currently excluded. See [Recording to world](docs/RECORDING_TO_WORLD.md) for limitations and instructions.
+Use **Recording to world...** while the replay is paused to export recorded chunks in the viewed dimension at the current tick, mapped into a new overworld into a new singleplayer world. Entities and additional dimensions are currently excluded. See [Recording to world](docs/RECORDING_TO_WORLD.md) for limitations and instructions.
 
 ## Build and development
 

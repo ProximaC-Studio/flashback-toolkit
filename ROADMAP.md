@@ -35,7 +35,7 @@
 
 ### Phase 6 — Recording to world conversion
 
-- Experimental first increment: export currently loaded, recorded overworld chunks at the paused tick into a separate world. In-game verification is pending.
+- Experimental first increment: export recorded chunks in the viewed dimension, mapped to the overworld at the paused tick into a separate world. In-game verification is pending.
 
 - Investigate converting Flashback recordings into playable Minecraft worlds.
 - Assess which world state is actually recorded, including missing chunks, entities and server-side data. Document what can be reconstructed and what cannot.

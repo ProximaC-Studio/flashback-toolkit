@@ -9,6 +9,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
@@ -32,16 +34,21 @@ import java.util.List;
 final class WorldSnapshot {
     static final int MAX_CHUNKS = 2048;
     record Chunk(ChunkPos position, CompoundTag data) {}
-    record Snapshot(CompoundTag levelData, List<Chunk> chunks, int unavailable, int tick) {}
+    record Snapshot(CompoundTag levelData, List<Chunk> chunks, int tick) {}
 
     private WorldSnapshot() {}
 
-    static Snapshot capture(ReplayServer replay, String name) throws ReflectiveOperationException {
+    static Snapshot capture(ReplayServer replay, ResourceKey<Level> dimension, String name) throws ReflectiveOperationException {
         if (Flashback.getReplayServer() != replay || !replay.replayPaused || Flashback.isExporting()) {
             throw new IllegalStateException("Pause the replay and stop any video export first.");
         }
-        ServerLevel level = replay.getLevel(Level.OVERWORLD);
-        if (level == null) throw new IllegalStateException("No replay overworld is available.");
+        ServerLevel level = replay.getLevel(dimension);
+        if (level == null) throw new IllegalStateException("The viewed replay dimension is unavailable: " + dimension.identifier());
+        var dimensions = WorldPresets.createNormalWorldDimensions(replay.registryAccess());
+        var overworldType = dimensions.get(LevelStem.OVERWORLD).orElseThrow().type().value();
+        if (level.getMinY() != overworldType.minY() || level.getHeight() != overworldType.height()) {
+            throw new IllegalStateException("This dimension has a different height range from the vanilla overworld.");
+        }
 
         // Flashback 0.39.10 marks received chunks in this @Unique ServerLevel field.
         // Fail closed if its implementation changes instead of exporting generated terrain.
@@ -62,15 +69,12 @@ final class WorldSnapshot {
         var viewer = viewers.hasNext() ? viewers.next() : null;
         double targetX = viewer == null ? 0 : viewer.getX();
         double targetZ = viewer == null ? 0 : viewer.getZ();
-        int unavailable = 0;
         for (long position : positions) {
             if (!((ServerLevelExt) level).flashback$shouldSendChunk(position)) continue;
             ChunkPos pos = new ChunkPos(position);
-            var chunk = level.getChunkSource().getChunkNow(pos.x, pos.z);
-            if (chunk == null) {
-                unavailable++;
-                continue;
-            }
+            // Flashback itself retrieves received chunks through ServerLevel.getChunk.
+            // getChunkNow can miss chunks in the replay server's chunk cache.
+            var chunk = level.getChunk(pos.x, pos.z);
             CompoundTag data = SerializableChunkData.copyOf(level, chunk).write();
             chunks.add(new Chunk(pos, data));
             double dx = pos.getMiddleBlockX() - targetX;
@@ -82,14 +86,14 @@ final class WorldSnapshot {
                 spawnY = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, 8, 8) + 1;
             }
         }
-        if (spawn == null) throw new IllegalStateException("No loaded recorded overworld chunks are available at this tick.");
+        if (spawn == null) throw new IllegalStateException("No recorded chunks available in " + dimension.identifier()
+                + " at this tick. Seek to a point with visible terrain.");
 
         var registry = replay.registryAccess();
         var config = WorldDataConfiguration.DEFAULT;
         var settings = new LevelSettings(name, GameType.CREATIVE, false, Difficulty.PEACEFUL, true,
                 new GameRules(config.enabledFeatures()), config);
         var options = new WorldOptions(0L, true, false);
-        var dimensions = WorldPresets.createNormalWorldDimensions(registry);
         var worldGen = WorldGenSettings.encode(registry.createSerializationContext(NbtOps.INSTANCE), options, dimensions)
                 .getOrThrow();
         var data = new PrimaryLevelData(settings, options, PrimaryLevelData.SpecialWorldProperty.NONE, Lifecycle.stable());
@@ -100,6 +104,6 @@ final class WorldSnapshot {
         CompoundTag tag = data.createTag(registry, null);
         // Replay worlds use Flashback's empty generator. Replace it with vanilla world generation.
         tag.put("WorldGenSettings", worldGen);
-        return new Snapshot(tag, List.copyOf(chunks), unavailable, replay.getReplayTick());
+        return new Snapshot(tag, List.copyOf(chunks), replay.getReplayTick());
     }
 }
