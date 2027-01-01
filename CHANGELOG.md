@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0-alpha.1 (unreleased)
+
+- Scan the selected dimension across the recording, retaining received chunks and block updates.
+- Export sampled entities and optional player/NPC armor stand markers.
+- Add seed, game mode, initial time, weather and additional game rules.
+- Search for a safe surface spawn and validate staged region files before publishing.
+
+Full scans and entity reconstruction require in-game verification.
+
 ## 0.3.0
 
 ### Export tools

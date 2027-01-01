@@ -35,7 +35,10 @@
 
 ### Phase 6 — Recording to world conversion
 
-- Experimental first increment: export recorded chunks in the viewed dimension, mapped to the overworld at the paused tick into a separate world. In-game verification is pending.
+- Implemented and previously verified: export recorded chunks in the viewed dimension as a separate world at the paused tick.
+- Experimental extension: scan the selected dimension across the recording, collect chunk updates and sampled entities, and provide player/NPC markers.
+- Implemented: additional world settings and gamerules, safe surface spawn selection and staged chunk validation.
+- Verify the full scan, entity markers and world loading in game.
 
 - Investigate converting Flashback recordings into playable Minecraft worlds.
 - Assess which world state is actually recorded, including missing chunks, entities and server-side data. Document what can be reconstructed and what cannot.
