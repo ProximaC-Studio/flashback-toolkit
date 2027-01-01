@@ -2,7 +2,7 @@
 
 An unofficial, client-side Fabric addon for [Flashback](https://github.com/Moulberry/Flashback) that adds audio editing, replay cuts, batch export and framing guides to the replay editor.
 
-**Version 0.2.0:** This version targets Minecraft 1.21.11 and Flashback 0.39.10. The project builds and its standalone model checks pass. In-game playback, export and compatibility still need hands-on verification. Keep a backup of important replay projects.
+**Version 0.3.0:** This version targets Minecraft 1.21.11 and Flashback 0.39.10. The project builds and its standalone model checks pass. Recording-to-world export remains experimental. Keep a backup of important replay projects.
 
 ## Installation
 
@@ -65,6 +65,6 @@ Gradle downloads Minecraft, Fabric and Flashback dependencies. To build using a 
 ./gradlew build -PflashbackJar=/absolute/path/to/flashback-0.39.10.jar
 ```
 
-Run `./gradlew modelChecks` for the standalone audio and framing model checks. The build also runs these checks. They do not exercise Minecraft or the audio device. The client launch requires a graphical environment and downloads game assets.
+Run `./gradlew modelChecks` for the standalone audio, framing, cut and world-rule model checks. The build also runs these checks. They do not exercise Minecraft or the audio device. The client launch requires a graphical environment and downloads game assets.
 
 See [ROADMAP.md](ROADMAP.md) for planned work and verification status. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for attribution. Toolkit is MIT licensed and is not affiliated with Moulberry or the Flashback project.

@@ -1,29 +1,25 @@
 # Changelog
 
-## 0.3.0-alpha.5 — Unreleased
+## 0.3.0
 
-- Add pre-export game rules and difficulty controls, including a Preserve map preset.
+### Export tools
 
-## 0.3.0-alpha.4 — Unreleased
-
-- Add Normal, Flat, Void, Nether and End terrain choices to recording-to-world export. Recorded blocks remain unchanged.
-
-## 0.3.0-alpha.3 — Unreleased
-
-- Fix snapshot lookup for custom replay dimensions by exporting the viewed dimension into the new world’s overworld.
-- Show export success and failure notifications in the replay editor.
-
-## 0.3.0-alpha.2 — Unreleased
-
-- Begin Phase 6 with an experimental paused-replay overworld snapshot exporter. In-game verification is pending.
-- Defer Phase 5 until the remaining planned phases are complete.
-
-## 0.3.0-alpha.1
-
-- Preload FFmpeg after a replay opens and warm Flashback's export codec caches on the client thread.
 - Add quick YouTube, Shorts, Reels and square formats to the batch and native export windows.
 - Save and apply named export presets from Flashback's normal export window.
-- User reported successful in-game checks of Phase 4 features. Warmup timing remains unmeasured.
+- Preload FFmpeg after a replay opens and warm export codec caches on the client thread. The first-menu timing improvement remains unmeasured.
+
+### Recording to world
+
+- Add experimental paused-replay snapshot export into a separate singleplayer world, including custom replay dimensions with a matching overworld height range.
+- Choose Normal, Flat, Void, Nether or End for newly generated terrain. Nether and End choices retain overworld dimension behavior.
+- Set game rules and difficulty before export, with a Preserve map preset to help prevent ordinary ice melting.
+- Show export success and failure notifications in the replay editor.
+
+Snapshot export includes recorded chunks from the viewed dimension. Entities, additional dimensions and server data are not reconstructed. Keep a backup of important recordings.
+
+### Roadmap
+
+- Defer on-screen editing elements until the other planned phases are complete.
 
 ## 0.2.0
 
