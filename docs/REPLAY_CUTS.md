@@ -9,7 +9,7 @@ Replay cuts are experimental. They are stored per Flashback scene and leave the 
 3. A short cut appears around the playhead. Drag the handles at either end of the colored strip in the timeline ruler to adjust its start and end.
 4. Move the playhead elsewhere and choose **Add cut at playhead** again to create another cut.
 
-Click a cut's strip or its row in **Replay cuts...** to select it. Each row shows the source time range and duration. Use **Delete** on a row to restore that range, or use **Undo** and **Redo** for cut edits. Precise bounds remain under **Advanced tick controls** for the selected cut. A cut cannot be dragged across a neighboring cut. Adding at a position already inside a cut selects it.
+Click a cut's strip or its row in **Replay cuts...** to select it. Each compact row shows the source time range when space permits. Hover a row for precise times and duration. Use **X** on a row to restore that range, or use **Undo** and **Redo** for cut edits. Precise bounds remain under **Advanced tick controls** for the selected cut. A cut cannot be dragged across a neighboring cut. Adding at a position already inside a cut selects it.
 
 ## Preview and export
 

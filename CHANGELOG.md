@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0-alpha.4 — Unreleased
+
+- Compact cut rows and use a small delete button. Fit and clip labels to prevent overlap in narrow panels. Hover a row for precise times and duration.
+
 ## 0.2.0-alpha.3 — Unreleased
 
 - Redesign the cuts panel with a scrollable selection list, time ranges, durations and inline deletion.
